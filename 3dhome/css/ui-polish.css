@@ -1,0 +1,141 @@
+/* Unified surface language for panels, lists and dialogs. Keep this file last
+   so feature styles can provide layout while this file owns the visual shell. */
+:root {
+  --ui-surface: rgba(42, 46, 52, .94);
+  --ui-surface-2: rgba(53, 58, 64, .82);
+  --ui-surface-hover: rgba(255, 255, 255, .08);
+  --ui-line: rgba(214, 220, 226, .16);
+  --ui-line-strong: rgba(255, 231, 74, .42);
+  --ui-radius: 8px;
+  --ui-control-height: 42px;
+}
+
+html, body, #app, .app-window, .chrome, .stage { background-color: #2e3237; }
+body { color: #f1f3f4; }
+
+/* Every docked/floating surface uses the same edge treatment. */
+.panel, .stat-card, .modal-box, .guide-card,
+.context-menu, .device-catalog-item, .existing-device-row {
+  border-color: var(--ui-line);
+  border-radius: var(--ui-radius);
+}
+.panel, .modal-box, .guide-card, .context-menu {
+  background: var(--ui-surface);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .30);
+}
+.panel-header { border-bottom: 1px solid var(--ui-line); }
+.panel-body, .catalog-grid, .device-catalog-list, .shortcuts-grid { background: transparent; }
+
+/* Controls share height, typography, focus and hover feedback. */
+.panel input:not([type=checkbox]):not([type=range]),
+.panel select, .panel textarea, .panel .btn,
+.panel button:not(.icon-btn):not(.panel-sheet-toggle),
+.modal-actions .btn, .guide-actions .btn {
+  min-height: var(--ui-control-height);
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  background: var(--ui-surface-2);
+  color: #f1f3f4;
+}
+.panel input:not([type=checkbox]):not([type=range]):hover,
+.panel select:hover, .panel textarea:hover,
+.panel button:not(.icon-btn):not(.panel-sheet-toggle):hover,
+.modal-actions .btn:hover, .guide-actions .btn:hover { border-color: var(--ui-line-strong); }
+.panel input:not([type=checkbox]):not([type=range]):focus-visible,
+.panel select:focus-visible, .panel textarea:focus-visible,
+.panel button:focus-visible, .modal-actions .btn:focus-visible,
+.guide-actions .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Device lists and catalog cards no longer mix square and pill surfaces. */
+.device-catalog-item, .existing-device-row, .catalog-item {
+  background: rgba(255,255,255,.035);
+  border: 1px solid transparent;
+}
+.device-catalog-item:hover, .device-catalog-item:focus-visible,
+.existing-device-row:hover, .existing-device-row:focus-visible, .catalog-item:hover {
+  background: var(--ui-surface-hover);
+  border-color: var(--ui-line-strong);
+}
+.device-catalog-item.active, .catalog-item.active { border-color: var(--ui-line-strong); background: var(--accent-soft); }
+.device-catalog-item + .device-catalog-item, .existing-device-row + .existing-device-row { margin-top: 6px; }
+
+/* Collections keep their original label styling; power controls are separate. */
+.device-label.cluster {
+  border: 0;
+  border-left: 2px solid #c8c9cb;
+  border-radius: 0;
+  background: rgba(75, 77, 80, 0.65);
+  color: var(--text);
+  box-shadow: none;
+}
+.device-label.cluster .name { color: var(--muted); }
+.device-label.cluster .value { color: var(--off); }
+.device-label.cluster.on { border-left-color: var(--on); background: rgba(75, 77, 80, 0.65); }
+.device-label.cluster.on .value { color: var(--on); }
+.device-label.cluster.expanded {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(92, 82, 39, .98), rgba(49, 52, 52, .98));
+  color: #fff8c7;
+  box-shadow: 0 0 0 2px rgba(255, 231, 74, .16), 0 8px 24px rgba(0,0,0,.34);
+  opacity: 1;
+}
+.device-label.cluster.expanded .name,
+.device-label.cluster.expanded .value { color: #fff8c7; }
+.device-label.cluster.selected { box-shadow: 0 0 0 2px rgba(255,231,74,.38), 0 8px 24px rgba(0,0,0,.34); }
+.collection-label-controls { position: absolute; width: 144px; transform: translate(-50%, 0); pointer-events: auto; touch-action: none; z-index: 7; }
+.collection-label-controls[hidden], .collection-label-status[hidden] { display: none !important; }
+/* A slim shared capsule, with two independent full-height touch targets. */
+.collection-label-actions { position: relative; display: grid; grid-template-columns: 1fr 1fr; isolation: isolate; }
+.collection-label-actions::before {
+  content: ''; position: absolute; inset: 4px 0; z-index: -1; border-radius: 22px;
+  background: linear-gradient(110deg, #293339fa, #192226f5 62%);
+  box-shadow: inset 0 0 0 1px var(--ui-line), 0 4px 12px #030a1966;
+}
+.collection-label-actions::after {
+  content: ''; position: absolute; top: 14px; bottom: 14px; left: 50%; width: 1px;
+  background: #d7ebe638; pointer-events: none;
+}
+.collection-label-actions button {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 44px; min-width: 44px; padding: 0 4px 0 0;
+  border: solid transparent; border-width: 5px 1px; border-radius: 0 22px 22px 0;
+  background: transparent padding-box; color: var(--ui-button-text);
+  font: inherit; font-size: 12px; font-weight: 550; line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.collection-label-actions button[data-collection-action=on] {
+  padding: 0 0 0 4px; border-radius: 22px 0 0 22px; color: var(--accent);
+}
+.collection-label-actions button svg {
+  width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.collection-label-actions button:hover:not(:disabled) { background-color: #ffffff14; }
+.collection-label-actions button[data-collection-action=on]:hover:not(:disabled) { background-color: var(--ui-accent-soft); }
+.collection-label-actions button:active:not(:disabled) { filter: brightness(1.3); }
+.collection-label-actions button:disabled { opacity: .4; cursor: default; }
+.collection-label-actions button.is-pending:disabled { opacity: 1; cursor: progress; }
+.collection-label-actions button.is-pending svg { display: none; }
+.collection-label-actions button.is-pending::before { content: ''; box-sizing: border-box; flex: none; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: collection-control-spin .8s linear infinite; }
+.collection-label-actions button:focus-visible { outline: 2px solid var(--ui-ice); outline-offset: -4px; }
+.collection-label-status { padding: 3px 6px; border-radius: 11px; background: var(--surface); color: var(--text); font-size: 11px; text-align: center; line-height: 16px; text-wrap: balance; word-break: keep-all; }
+.collection-label-status.warning { color: #edb276; }
+@keyframes collection-control-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .collection-label-actions button.is-pending::before { animation: none; } }
+
+/* All dialogs use the same scrim and eliminate the white edge seen on short viewports. */
+.modal-overlay, .guide-overlay { background: rgba(15, 17, 20, .66); }
+.modal-box, .guide-card { width: min(380px, calc(100vw - 32px)); padding: 20px; }
+.modal-actions .btn.primary, .guide-actions .btn.primary { background: var(--accent-soft); border-color: var(--ui-line-strong); color: var(--accent); }
+.toast-container { max-width: min(380px, calc(100vw - 24px)); }
+
+/* Center the bottom mode rail within the full viewport. */
+.workspace-ready .mode-tabs { justify-content: center; }
+/* The viewport owns the background at every breakpoint; panels overlay it. */
+@media (max-width: 900px) {
+  .workspace-ready #panel-dock { border-radius: var(--ui-radius); background: var(--ui-surface); }
+  .workspace-ready #panel-dock > .panel { border-radius: var(--ui-radius); }
+  .workspace-ready .mode-tabs { background: rgba(35, 39, 44, .94); justify-content: center; }
+}
+@media (max-width: 900px) and (max-height: 480px) {
+  .workspace-ready #panel-dock { margin: 4px; max-height: calc(100% - 8px); }
+}

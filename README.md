@@ -6,12 +6,7 @@ DDDHome 是为 [Home Assistant](https://www.home-assistant.io/) 打造的 3D 户
 
 *Draw your floor plan, build a 3D model of your home, and control your Home Assistant devices right where you see them.*
 
-> [!NOTE]
-> **项目预告 · Coming soon**
->
-> 目前仓库仅包含项目介绍和开源许可证，源码与安装包尚未发布。
->
-> This is a project preview. Source code and installation packages are not available yet.
+[安装指南 / Installation](3dhome/README.addon.md) · [中文手册](3dhome/README.zh-CN.md) · [English manual](3dhome/README.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
 
 ## 三个 D，一张能控制全屋的户型图
 
@@ -19,9 +14,25 @@ DDDHome 是为 [Home Assistant](https://www.home-assistant.io/) 打造的 3D 户
 - **Design · 布置空间**　在平面图上摆好家具和设备，切换到 3D 视角看效果。住在多层住宅里，还能把各层展开，一眼看完整个家。
 - **Drive · 控制设备**　把模型与 Home Assistant 实体绑定。点客厅的灯调亮度，把卧室窗帘开到一半，或看一眼书房现在几度。
 
+## 快速开始
+
+应用源码、测试和 Docker 配置都在 [3dhome/](3dhome/README.md)。使用 Node.js 24 或更高版本，在仓库根目录运行：
+
+```sh
+cd 3dhome
+npm ci
+npm start
+```
+
+打开 <http://127.0.0.1:28256> 即可体验虚构示例，无需先连接 Home Assistant。
+也可在 Home Assistant 应用商店添加 `https://github.com/yuanxin32323/DDDHome`，
+或按[安装指南](3dhome/README.addon.md)使用 Docker Compose。
+
+开发和提交前请参阅[测试说明](3dhome/docs/testing.md)与[公开文件检查](3dhome/docs/open-source-release.md)。
+
 ## 关注发布
 
-想在首个版本上线时收到提醒？点击仓库顶部的 **Watch → Custom → Releases**，订阅版本发布通知。
+想在新版本上线时收到提醒？点击仓库顶部的 **Watch → Custom → Releases**，订阅版本发布通知。
 
 ## 🚫 Claude AI 使用限制声明
 

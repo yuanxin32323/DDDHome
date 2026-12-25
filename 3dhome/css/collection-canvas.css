@@ -1,0 +1,152 @@
+/* Replace the ordinary interactive overlays only for the lifetime of the draft.
+   Keep them measurable so normal label placement can resume without a jump. */
+body.edit-mode.collection-picking :is(#labels, #device-placeholders, #plan-device-names, #device-label-overflow),
+body.edit-mode.collection-picking :is(#labels, #device-placeholders, #plan-device-names) * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+#collection-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+#collection-canvas .collection-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #e0eeef;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+#collection-canvas [hidden], #collection-member-locator[hidden] { display: none !important; }
+#collection-canvas .collection-pin::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: -1;
+  background: #1e2a32;
+  border: 1px solid #d8efef91;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #07181d6b;
+}
+#collection-canvas .collection-pin svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#collection-canvas .collection-pin i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -2;
+  height: 1px;
+  background: #a5f3e4aa;
+  transform-origin: left;
+}
+#collection-canvas .collection-pin > * { pointer-events: none; }
+#collection-canvas .collection-pin[aria-disabled=true] { opacity: .4; cursor: not-allowed; }
+#collection-canvas .collection-pin[aria-pressed=true] { color: #acffdc; }
+#collection-canvas .collection-pin[aria-pressed=true]::before {
+  background: #123f37;
+  border: 2px solid #69f3b7;
+  box-shadow: 0 0 0 3px #0d3f32cc, 0 0 14px #5ef1b84d;
+}
+#collection-canvas .collection-pin[aria-pressed=true]::after {
+  content: "✓";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 16px;
+  border-radius: 50%;
+  background: #69f3b7;
+  color: #10342b;
+  font: bold 12px/16px sans-serif;
+}
+#collection-canvas .collection-pin:is(:hover,:focus-visible) { z-index: 1; }
+#collection-canvas .collection-pin:is(:hover,:focus-visible)::before { border-color: white; }
+#collection-canvas .collection-pin:not(:hover,:focus-visible) span { display: none; }
+#collection-canvas .collection-pin span {
+  position: absolute;
+  width: max-content;
+  max-width: 160px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #fff;
+  background: #18252df5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+#collection-canvas .collection-pin span { bottom: 100%; overflow: hidden; }
+:is(#collection-member-locator, #editor-device-locator) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 14;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+:is(#collection-member-locator, #editor-device-locator) svg {
+  display: none;
+  width: 18px;
+  padding: 5px;
+  box-sizing: content-box;
+  background: #173b36;
+  border-radius: 50%;
+  fill: none;
+  stroke: #b5ffea;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:is(#collection-member-locator, #editor-device-locator).show-icon svg { display: block; }
+:is(#collection-member-locator, #editor-device-locator)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid #72ffca;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1.5px #0f493d, 0 0 14px 3px #50ffc491, inset 0 0 0 1px #0f493d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(#collection-member-locator, #editor-device-locator)::after { animation: locate-member 2s ease-out both; }
+}
+@keyframes locate-member {
+  0% { transform: scale(1.6); opacity: .4; }
+  15%, 48%, 78% { transform: scale(1); opacity: 1; }
+  32%, 62% { transform: scale(1.09); opacity: .65; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+body.edit-mode #canvas-wrap.collection-box-mode :is(#scene, .collection-pin) { cursor: crosshair; }
+#collection-marquee {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  border: 1px dashed #86ffd8;
+  background: #68fac11f;
+}

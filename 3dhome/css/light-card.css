@@ -1,0 +1,228 @@
+/* Color controls belong to the active light only, not to the room tiles. */
+#device-card-dialog #panel-dock :is(#control-panel, #collection-control-panel) .light-color-modes:not([hidden]) {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 14px;
+  background: #263239dc;
+  border: 1px solid #37474e;
+  border-radius: var(--card-radius);
+}
+#device-card-dialog #panel-dock :is(#control-panel, #collection-control-panel) .light-color-modes button {
+  flex: 1;
+  padding: 0 8px;
+  min-height: 32px;
+  border-radius: calc(var(--card-radius) - 4px);
+  border: 1px solid transparent;
+  color: var(--soft);
+  font-size: 14px;
+  background: transparent;
+}
+#device-card-dialog #panel-dock :is(#control-panel, #collection-control-panel) .light-color-modes button[aria-pressed=true] {
+  color: var(--mint);
+  border-color: #578c7d;
+  background: #33544d;
+}
+#device-card-dialog #panel-dock :is(#control-panel, #collection-control-panel) .light-field {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  color: var(--ink);
+  font-size: 14px;
+}
+#device-card-dialog #panel-dock :is(#control-panel, #collection-control-panel) .light-field label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  margin: 0;
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 500;
+}
+#device-card-dialog .light-field svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#device-card-dialog .light-value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--soft);
+  line-height: 1;
+}
+#device-card-dialog #panel-dock :is(#control-panel, #collection-control-panel) .light-value output {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+#device-card-dialog .light-track {
+  position: relative;
+  height: 34px;
+  grid-column: 1 / -1;
+}
+#device-card-dialog[open] #panel-dock.device-card-open :is(#control-panel, #collection-control-panel) .light-track input[type=range] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  border: 0;
+  touch-action: none;
+  z-index: 1;
+  cursor: grab;
+}
+#device-card-dialog .light-track:has(input:focus-visible) {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+  border-radius: var(--card-radius);
+}
+#device-card-dialog .light-strip {
+  position: absolute;
+  top: calc(50% - 5px);
+  left: 0;
+  width: 100%;
+  height: 10px;
+  background: linear-gradient(to right, var(--tint) calc(var(--ratio) * 100%), #39484e 0);
+  border-radius: 4px;
+}
+#device-card-dialog .light-track > i {
+  position: absolute;
+  left: calc(4px + var(--ratio) * (100% - 16px));
+  top: calc(50% - 13px);
+  width: 8px;
+  height: 26px;
+  background: #f3f8fd;
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px #18232b99;
+}
+#device-card-dialog #panel-dock :is(#control-panel, #collection-control-panel) [data-color-field=hue] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  gap: 7px;
+}
+#device-card-dialog #panel-dock :is(#control-panel, #collection-control-panel) [data-color-field=hue] .light-value output {
+  font-size: 28px;
+  line-height: 32px;
+}
+#device-card-dialog [data-color-field=hue] .light-track {
+  width: min(var(--rail-w), 84%);
+  height: var(--rail-h);
+  margin-top: 0;
+}
+#device-card-dialog [data-color-field=hue] input {
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+#device-card-dialog [data-color-field=hue] .light-strip {
+  inset: 0;
+  height: auto;
+  --spectrum: linear-gradient(0deg,#ff5252,#ffdc50 16%,#54f199 33%,#44e6ea 50%,#8276ff 66%,#ed6cf5 83%,#ff5858);
+  background: linear-gradient(#16232b60,#16232b60), var(--spectrum);
+  border: 1px solid #98bdcb66;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+}
+#device-card-dialog [data-color-field=hue] .light-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--spectrum);
+}
+#device-card-dialog .light-ticks {
+  position: absolute;
+  inset: 12px 8px 12px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  justify-content: space-between;
+}
+#device-card-dialog .light-ticks i { width: 6px; height: 1px; background: #f4fffe73; }
+#device-card-dialog .light-ticks i:nth-child(5n+1) { width: 12px; background: #f4fffec9; }
+#device-card-dialog [data-color-field=hue] .light-track > i {
+  width: 100%;
+  left: 0;
+  top: auto;
+  bottom: calc(11px + var(--ratio) * (100% - 24px));
+  height: 2px;
+  background: #ffffff96;
+  box-shadow: none;
+}
+#device-card-dialog [data-color-field=hue] .light-track > i::after {
+  content: "";
+  position: absolute;
+  width: 45%;
+  height: 8px;
+  left: 27.5%;
+  top: -3px;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: 0 1px 6px #0d162344;
+}
+#device-card-dialog [data-color-field=saturation] { margin-top: 14px; }
+#device-card-dialog [data-color-field=saturation] .light-strip {
+  background: linear-gradient(90deg,#b6c1c6,hsl(var(--selected-hue) 90% 58%));
+}
+#device-card-dialog .light-swatches {
+  display: flex;
+  margin-bottom: 4px;
+}
+#device-card-dialog #panel-dock :is(#control-panel, #collection-control-panel) .light-swatches button {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+#device-card-dialog .light-swatches button::before {
+  content: "";
+  display: block;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  background: hsl(var(--hue) 76% 68%);
+  box-shadow: inset 0 1px 0 #fffa;
+}
+#device-card-dialog .light-swatches button:is([aria-pressed=true], :hover)::before {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+#device-card-dialog .light-sample,
+#device-card-dialog #panel-dock #control-panel .light-effects {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  margin: 12px 0 16px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+#device-card-dialog .light-sample strong { margin-left: auto; font-size: 14px; }
+#device-card-dialog .light-sample i {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #d5edf64d;
+  border-radius: 6px;
+}
+#device-card-dialog .light-card-details .light-field { margin-top: 8px; }
+#device-card-dialog .light-effects select { min-width: 0; flex: 1; margin-left: auto; }
+@media (pointer: coarse) {
+  #device-card-dialog .light-field:not([data-color-field=hue]) .light-track { height: 44px; }
+  #device-card-dialog #panel-dock :is(#control-panel, #collection-control-panel) .light-color-modes button { min-height: 44px; }
+}

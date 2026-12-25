@@ -1,0 +1,36 @@
+:root { --editor-toolbar-width: 160px; }
+.workspace-ready .edit-toolbar,
+.workspace-ready .edit-toolbar.drawer-collapsed {
+  width: var(--editor-toolbar-width);
+  height: 100%;
+  max-height: 100%;
+  align-self: stretch;
+  flex-direction: column;
+}
+.workspace-ready .edit-toolbar-scroll { flex-direction: column; overflow: hidden auto; min-height: 0; }
+.workspace-ready .edit-toolbar .tool-group,
+.workspace-ready .edit-toolbar .tool-group-items { flex-direction: column; }
+.workspace-ready .edit-toolbar .tool-group-title { display: flex; font-size: 12px; letter-spacing: 0; }
+.workspace-ready .edit-toolbar .tool-btn { width: 100%; min-width: 0; min-height: 44px; height: auto; flex-shrink: 0; }
+.workspace-ready .edit-toolbar .tool-btn > span { display: inline; white-space: normal; overflow-wrap: anywhere; }
+.workspace-ready .edit-toolbar .secondary-draw-tool { padding-left: 24px; }
+.workspace-ready .edit-toolbar > .workspace-select-tool { width: 100%; min-width: 0; flex: 0 0 44px; height: 44px; }
+.workspace-ready .edit-toolbar-footer { width: 100%; flex-direction: row; flex-shrink: 0; padding: 4px; }
+.workspace-ready .edit-toolbar-footer .tool-btn { width: 50%; flex-direction: column; font-size: 11px; }
+@media (max-width: 900px) {
+  :root { --editor-toolbar-width: 72px; }
+  .workspace-ready .edit-toolbar-scroll { padding: 2px; gap: 4px; }
+  .workspace-ready .edit-toolbar .tool-group-title { padding: 6px 0; font-size: 11px; justify-content: center; }
+  .workspace-ready .edit-toolbar .collapse-arrow { display: none; }
+  .workspace-ready .edit-toolbar .tool-btn { flex-direction: column; gap: 2px; padding: 4px 2px; font-size: 11px; }
+  .workspace-ready .edit-toolbar .secondary-draw-tool { padding-left: 2px; }
+  .workspace-ready .edit-toolbar-footer { flex-direction: column; padding: 2px; }
+  .workspace-ready .edit-toolbar-footer .tool-btn { width: 100%; flex-direction: row; }
+  .workspace-ready.edit-mode #panel-dock { margin-bottom: 0; max-height: 100%; }
+}
+@media (max-width: 900px) and (min-height: 481px) {
+  .workspace-ready.edit-mode #panel-dock {
+    width: calc(100% - var(--editor-toolbar-width) - 72px);
+    max-width: calc(100% - var(--editor-toolbar-width) - 72px);
+  }
+}

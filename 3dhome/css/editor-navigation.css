@@ -1,0 +1,348 @@
+/* Keep the deep-sea palette local to the editing bars and their menus. */
+.editor-nav-heading, .editor-view-icon, .floor-delete,
+#editor-left-actions > button svg,
+#editor-topbar #editor-center-actions:empty { display: none; }
+#editor-topbar #editor-floor-popup { display: flex; flex-direction: column; }
+#editor-floor-popup .floor-menu-heading {
+  order: -1; display: flex; align-items: center; justify-content: space-between;
+  padding-left: 10px; border-bottom: 1px solid var(--ui-line); margin-bottom: 5px;
+}
+.proposal-ui.edit-mode #editor-topbar #btn-rename-floor {
+  display: flex; align-items: center; gap: 7px; color: var(--accent);
+}
+#btn-rename-floor svg, #btn-editor-help svg, .editor-more-items button svg, #editor-transfer-items button svg,
+.editor-nav-heading svg, .editor-view-icon {
+  width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+#floor-rename-dialog {
+  color: var(--text); background: #1d232c; border: 1px solid #384453;
+  border-radius: 16px; padding: 24px; width: 368px; box-shadow: 0 18px 64px #0007;
+  margin: auto;
+}
+#floor-rename-dialog::backdrop { background: #080d158c; }
+#floor-rename-dialog h3 { font-size: 17px; margin: 0 0 20px; }
+#floor-rename-dialog label { font-size: 13px; color: var(--muted); }
+#floor-rename-dialog input {
+  margin-top: 7px; width: 100%; padding: 10px 12px; height: 44px; font-size: 16px;
+  background: #141a21; border: 1px solid #384453; border-radius: 7px; color: var(--text);
+}
+#floor-rename-error { min-height: 30px; padding-top: 5px; font-size: 12px; color: var(--ui-danger); }
+#floor-rename-dialog .btn-row { display: flex; gap: 10px; justify-content: flex-end; margin: 0; }
+#floor-rename-dialog button {
+  flex: none; min-height: 44px; border: 0; border-radius: 8px; padding: 0 20px;
+  background: #303943; color: var(--text); cursor: pointer; font-size: 14px;
+}
+#floor-rename-dialog button[type=submit] { background: #73e4c2; color: #0b3029; font-weight: 600; }
+#floor-rename-dialog button:hover { filter: brightness(1.12); }
+
+@media (min-width: 768px) {
+  body.proposal-ui.edit-mode {
+    --ui-rail-width: 72px;
+    --ui-brand-width: 154px;
+  }
+  body.proposal-ui.edit-mode :is(#editor-topbar, #edit-toolbar, #editor-library, .title-bar) {
+    --accent: #73e4c2; --ui-ink: #0b3029; --text: #f1f5f9; --muted: #a0adbb;
+    --ui-line: #303943; --ui-accent-soft: #23433e; --surface: #1d232c;
+    --surface-2: #262f3b; --surface-3: #303943;
+  }
+  .proposal-ui.workspace-ready.edit-mode .title-bar { padding: 0 17px; }
+  .proposal-ui.workspace-ready.edit-mode .ui-brand-mark {
+    width: 31px; height: 31px; color: var(--ui-ink); background: var(--accent);
+    border: 0; border-radius: 9px;
+  }
+  .proposal-ui.edit-mode .ui-brand { gap: 8px; }
+  .proposal-ui.edit-mode .ui-brand-copy { display: flex; }
+  .proposal-ui.edit-mode .app-title { font-size: 18px; letter-spacing: -.5px; }
+  .proposal-ui.edit-mode .ui-edit-title { display: none; }
+
+  /* Three independent groups. Don't transform the center: its layer popup is viewport-fixed. */
+  body.proposal-ui.workspace-ready.edit-mode #editor-topbar {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 8px; padding: 0 16px; background: #1a2028; border-color: var(--ui-line);
+  }
+  body.proposal-ui.edit-mode #editor-topbar #editor-left-actions {
+    padding-left: calc(var(--ui-brand-width) - 16px); gap: 6px;
+  }
+  body.proposal-ui.edit-mode #editor-topbar #editor-center-actions { gap: 10px; }
+  body.proposal-ui.edit-mode #editor-topbar #editor-right-actions {
+    width: 100%; margin-left: 0; justify-content: flex-end; gap: 4px;
+  }
+  body.proposal-ui.edit-mode #editor-topbar #autosave-indicator {
+    margin: 0; order: -1; flex: 0 1 auto; min-width: 0; max-width: 146px;
+  }
+  #editor-topbar #autosave-indicator[data-save-state=server] { color: var(--muted); }
+  #editor-topbar #autosave-indicator[data-save-state=server].flash { color: var(--accent); }
+  #editor-left-actions::before, #editor-history::before, #editor-save-status::before {
+    content: ""; height: 20px; width: 1px; margin-inline: 6px; flex: none; background: var(--ui-line);
+  }
+  body.proposal-ui.edit-mode #editor-topbar #editor-floor-menu { width: auto; min-width: 72px; max-width: 172px; }
+  body.proposal-ui.edit-mode #editor-topbar #editor-floor-menu > summary {
+    font-weight: 600; color: var(--text); padding-inline: 10px; background: none;
+  }
+  body.proposal-ui.edit-mode #editor-floor-popup #floor-switcher .floor-delete {
+    display: grid; place-items: center; flex: 0 0 44px; min-height: 44px; padding: 0;
+    font-size: 12px; color: var(--ui-danger); background: transparent; border: 0;
+  }
+  body.proposal-ui.edit-mode #editor-floor-popup #floor-switcher .floor-delete:hover:not(:disabled) { background: #ff84651a; }
+  body.proposal-ui.edit-mode #editor-floor-popup #floor-switcher .floor-delete:disabled { opacity: .4; }
+  body.proposal-ui.edit-mode #editor-topbar :is(#editor-floor-menu, #editor-transfer-menu, #editor-more-menu):is(:hover,[open]) > summary {
+    background: var(--surface-2); color: var(--text);
+  }
+  body.proposal-ui.edit-mode #editor-topbar #editor-layers-toggle {
+    border: 1px solid var(--ui-line); border-radius: 7px; background: #141a21;
+    font-weight: 500; padding-inline: 12px; color: var(--text);
+  }
+  #editor-layers-toggle::after {
+    content: ""; width: 6px; height: 6px; margin: -3px 2px 0 4px;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg);
+  }
+  body.proposal-ui.edit-mode #editor-topbar #editor-layers-toggle:is(:hover,[aria-expanded=true],:has(b:not([hidden]))) {
+    background: var(--ui-accent-soft); color: var(--accent); border-color: #417d71;
+  }
+  body.proposal-ui.edit-mode #editor-topbar #editor-view #view-switcher {
+    padding: 3px; border-radius: 9px; gap: 2px; background: #141a21;
+  }
+  body.proposal-ui.edit-mode #editor-topbar #editor-view .view-btn {
+    display: flex; align-items: center; justify-content: center; width: 68px; gap: 6px;
+    background: transparent; color: var(--muted); border-radius: 7px;
+  }
+  body.proposal-ui.edit-mode #editor-topbar #editor-view .view-btn.active {
+    background: var(--ui-accent-soft); color: var(--accent); font-weight: 600;
+  }
+  body.proposal-ui.edit-mode #editor-topbar #editor-view .view-btn:not(.active):hover { color: var(--text); }
+  #editor-topbar .editor-view-icon { display: block; }
+  #editor-topbar #editor-more-menu > summary svg { display: none; }
+  body.proposal-ui.edit-mode #editor-topbar #editor-more-menu { width: auto; }
+  body.proposal-ui.edit-mode #editor-topbar :is(#editor-more-menu, #editor-transfer-menu) > summary {
+    min-width: 44px; padding: 0 9px; justify-content: center; min-height: 44px; height: 44px; font-size: 13px;
+    border: 0; background: transparent; color: var(--muted); border-radius: 7px;
+  }
+  body.proposal-ui.edit-mode #editor-topbar .editor-more-items {
+    left: auto; right: 0; bottom: auto; top: calc(50% + var(--ui-header-height) / 2 + 8px);
+    width: 196px; gap: 2px;
+    max-height: calc(var(--visual-viewport-height, 100dvh) - 84px); overflow-y: auto;
+  }
+  #editor-topbar #editor-more-menu #editor-transfer-items {
+    position: static; width: 100%; flex: none; gap: 2px; padding: 0 0 5px; margin-bottom: 3px;
+    background: none; border: 0; border-bottom: 1px solid var(--ui-line); box-shadow: none;
+  }
+  #editor-floor-popup #btn-copy-floor {
+    display: flex; gap: 8px; flex-shrink: 0; justify-content: center; align-items: center;
+    width: 100%; border-top: 1px solid var(--ui-line); color: var(--accent);
+  }
+  #editor-floor-popup #btn-copy-floor svg { width: 17px; height: 17px; }
+  body.proposal-ui.edit-mode #editor-topbar :is(#editor-transfer-items, .editor-more-items) button {
+    border: 0; border-radius: 7px; background: transparent;
+    justify-content: flex-start; text-align: left; padding-inline: 12px;
+  }
+  #editor-topbar :is(#editor-transfer-items, .editor-more-items) button { display: flex; align-items: center; gap: 10px; }
+  body.proposal-ui.edit-mode #editor-topbar :is(#editor-transfer-items, .editor-more-items) button:hover:not(:disabled) { background: var(--surface-2); }
+  body.proposal-ui.edit-mode #editor-topbar #editor-save-status { flex: none; gap: 4px; }
+  body.proposal-ui.edit-mode #editor-topbar #btn-save {
+    display: flex; align-items: center; justify-content: center; padding: 0 10px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--muted);
+  }
+  body.proposal-ui.edit-mode #editor-topbar #btn-save:hover { color: var(--text); background: var(--surface-2); }
+  body.proposal-ui.edit-mode #editor-topbar #btn-save > span { display: inline; }
+  body.proposal-ui.edit-mode #editor-topbar #btn-edit-toggle {
+    display: flex; align-items: center; justify-content: center; flex-direction: row; gap: 9px;
+    width: auto; padding: 0 18px; border: 0; border-radius: 8px;
+    background: var(--accent); color: var(--ui-ink); font-size: 13px; font-weight: 650;
+  }
+  #editor-topbar #btn-edit-toggle .tab-icon { display: none; }
+  #editor-topbar #btn-edit-toggle::before {
+    content: ""; width: 12px; height: 6px; border-left: 1.7px solid; border-bottom: 1.7px solid;
+    transform: translateY(-2px) rotate(-45deg);
+  }
+  #editor-topbar #edit-toggle-label { display: inline; color: inherit; font: inherit; }
+
+  /* Narrow rail, with a fixed footer and scrollable workspaces on short screens. */
+  body.proposal-ui.workspace-ready.edit-mode #edit-toolbar {
+    display: flex; gap: 4px; padding: 10px 6px; background: #191f27; border-color: #303943;
+  }
+  #edit-toolbar .editor-nav-heading { display: none; }
+  body.proposal-ui.edit-mode #edit-toolbar #editor-workspaces {
+    flex: 0 1 auto; gap: 3px; min-height: 0; overflow-y: auto; scrollbar-width: thin;
+  }
+  body.proposal-ui.edit-mode #edit-toolbar :is(#editor-workspaces button, #btn-settings, #btn-editor-help, #editor-favorites button) {
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    width: 100%; min-height: 58px; height: 58px; padding: 0; gap: 5px;
+    font-size: 12px; font-weight: 500; text-align: center; white-space: nowrap;
+    border: 0; border-radius: 8px; box-shadow: none;
+    color: #c8d2df; background: transparent; cursor: pointer;
+  }
+  #edit-toolbar :is(#editor-workspaces, .edit-toolbar-footer) svg {
+    stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7;
+  }
+  body.proposal-ui.edit-mode #edit-toolbar #btn-settings .ha-config-label {
+    color: inherit; font-size: inherit; max-width: none; white-space: nowrap;
+  }
+  body.proposal-ui.edit-mode #edit-toolbar :is(#editor-workspaces, #editor-favorites, .edit-toolbar-footer) button:hover:not(:disabled) {
+    background: var(--surface-2); color: var(--text);
+  }
+  body.proposal-ui.edit-mode #edit-toolbar :is(#editor-workspaces, #editor-favorites) button[aria-pressed=true] {
+    color: var(--accent); background: var(--ui-accent-soft); box-shadow: inset 3px 0 var(--accent);
+  }
+  body.proposal-ui.edit-mode #edit-toolbar :is(#editor-workspaces, #editor-favorites, .edit-toolbar-footer) button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: -2px;
+  }
+  body.proposal-ui.edit-mode #edit-toolbar #editor-favorites {
+    margin-top: 7px; padding-top: 8px; border-top: 1px solid var(--ui-line);
+  }
+  body.proposal-ui.edit-mode #edit-toolbar #editor-favorites button { gap: 0; height: 44px; min-height: 44px; }
+  #editor-favorites .object-thumb { flex: none; width: 26px; height: 26px; }
+  #editor-favorites button span { display: none; }
+  body.proposal-ui.editor-workbench-ready.edit-mode #edit-toolbar .edit-toolbar-footer {
+    margin-top: auto; gap: 3px; flex: none; padding: 6px 0 0;
+  }
+
+  /* Shared right-side workspace. */
+  body.proposal-ui.edit-mode #editor-library {
+    --control-surface: #151b23;
+    --ui-ice: var(--accent);
+    --ui-placeholder: #93a0b1;
+    --list-muted: var(--muted);
+    --list-hover: var(--surface-2);
+    --list-pressed: var(--ui-accent-soft);
+  }
+  body.proposal-ui.edit-mode #editor-library .panel-header {
+    min-height: 60px; padding: 8px 8px 8px 18px; gap: 8px;
+    background: transparent; border-color: var(--ui-line);
+  }
+  body.proposal-ui.edit-mode #editor-library .panel-header :is(h3, .panel-title) {
+    font-size: 17px; font-weight: 600; line-height: 24px;
+  }
+  #editor-library .panel-header :is(h3, .panel-title)::before { content: none; }
+  body.proposal-ui.edit-mode #editor-library :is(.panel-header > .icon-btn, .catalog-models header button) {
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 44px; width: 44px; height: 44px;
+    margin-left: auto; background: transparent; border-radius: 9px; font-size: 0;
+  }
+  #editor-library :is(.panel-header > .icon-btn, .catalog-models header button)::after {
+    content: ""; width: 16px; height: 16px; transform: rotate(45deg);
+    background: linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
+                linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
+  }
+  body.proposal-ui.edit-mode #editor-library :is(.panel-header > .icon-btn, .catalog-models header button):hover {
+    background: var(--surface-2); color: var(--text);
+  }
+  #editor-library :is(.furniture-catalog-tools, .device-catalog-tools, .existing-device-search) {
+    flex: none; padding: 12px; border: 0;
+  }
+  body.proposal-ui.workspace-ready.edit-mode #editor-library input[type=search] {
+    width: 100%; height: 44px; padding: 0 12px 0 38px; border-radius: 9px;
+    border: 1px solid #35404e;
+    background: var(--control-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2393a0b1' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E") 12px center no-repeat;
+  }
+  body.proposal-ui.edit-mode #editor-library :is(button, input[type=search]):focus-visible {
+    outline: 2px solid var(--accent); outline-offset: -2px;
+  }
+
+  /* Layout tools are commands, while the list below them is the current floor. */
+  #editor-library .panel-body { max-height: none; }
+  #editor-library #editor-layout-tools .panel-body { padding: 12px; }
+  #editor-library #editor-layout-tools .tool-group-items {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  }
+  #editor-library #editor-layout-tools .tool-btn {
+    height: 76px; flex-direction: column; justify-content: center; gap: 7px;
+    border: 1px solid #35404e; border-radius: 9px; background: var(--surface-2);
+    color: #d9e2ed; padding: 8px; font-size: 13px;
+  }
+  #editor-library #editor-layout-tools .tool-btn svg {
+    width: 21px; height: 21px; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  }
+  #editor-library #editor-layout-tools .tool-btn:hover:not(:disabled) { background: var(--surface-3); }
+  #editor-library #editor-layout-tools .tool-btn.active {
+    box-shadow: none; background: var(--ui-accent-soft); color: var(--accent); border-color: #417d71;
+  }
+  #editor-library #floor-areas { margin-top: 18px; }
+  #editor-library #floor-areas h3 { font-size: 12px; font-weight: 500; }
+  #editor-library #floor-area-list button::before { border-radius: 3px; }
+
+  /* Collections are the destination. Device lookup is a secondary action. */
+  #editor-library #device-list-scopes:not([hidden]) { gap: 8px; margin-top: 12px; }
+  body.proposal-ui.edit-mode #editor-library #device-list-scopes button {
+    height: 44px; padding-inline: 12px; border-radius: 8px;
+    color: var(--text); background: var(--surface-2); border: 1px solid #394658; font-size: 13px;
+  }
+  body.proposal-ui #editor-library #device-list-scopes #device-list-new-collection {
+    color: var(--accent); background: var(--ui-accent-soft); border-color: #417d71;
+  }
+  #editor-library #device-list-scopes button:hover:not(:disabled) { filter: brightness(1.15); }
+  #editor-library #device-list-items { border: 0; padding: 0 10px; }
+  #editor-library #device-list-items:empty { flex: none; }
+  #editor-library #device-list-empty {
+    color: var(--muted); padding: 26px 16px; font-size: 13px; line-height: 1.7; text-align: center;
+  }
+  #editor-library #device-list-items .existing-device-row {
+    display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 3px 10px;
+    padding: 10px 8px; border: 0; border-radius: 8px; align-items: center;
+  }
+  #editor-library .existing-device-row svg {
+    display: block; grid-row: span 2; width: 36px; height: 36px; padding: 8px;
+    background: var(--surface-2); color: var(--accent); border-radius: 9px;
+  }
+}
+
+#editor-floor-shortcuts[hidden], .collection-picking #editor-floor-shortcuts { display: none; }
+@media (min-width: 768px) {
+  #editor-floor-shortcuts {
+    --dock: var(--editor-inspector-width);
+    position: fixed; z-index: 29; bottom: calc(var(--viewport-bottom-inset, 0px) + 16px);
+    left: var(--ui-rail-width); right: var(--dock); margin-inline: auto;
+    display: flex; gap: 3px; padding: 4px; width: fit-content;
+    max-width: calc(100vw - var(--ui-rail-width) - var(--dock) - 32px);
+    border-radius: 12px; border: 1px solid var(--ui-line); background: var(--surface);
+    box-shadow: 0 6px 20px #0004; overflow-x: auto; overscroll-behavior: contain;
+    touch-action: pan-x; scrollbar-width: thin; scrollbar-color: var(--ui-line) transparent;
+  }
+  .editor-inspector-collapsed #editor-floor-shortcuts { --dock: 0px; }
+  #editor-floor-shortcuts button {
+    flex: none; min-width: 48px; max-width: 144px; height: 44px; padding: 0 12px;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    background: none; border: 0; border-radius: 8px; color: var(--muted);
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  #editor-floor-shortcuts button:is(:hover, :focus-visible) { background: var(--ui-accent-soft); color: var(--accent); }
+  #editor-floor-shortcuts button[aria-current] { background: var(--accent); color: #142725; }
+  body.proposal-ui.edit-mode #selection-actions #selection-action-properties { display: block; }
+  @media (prefers-reduced-motion: no-preference) {
+    #editor-floor-shortcuts button, #editor-library .catalog-tiles > * { transition: background-color .14s, border-color .14s, color .14s; }
+  }
+}
+
+@media (min-width: 981px) and (max-width: 1190px) {
+  body.proposal-ui.edit-mode { --ui-brand-width: 142px; }
+  body.proposal-ui.edit-mode #editor-topbar #editor-floor-menu { max-width: 106px; }
+  body.proposal-ui.edit-mode #editor-topbar #autosave-indicator[data-save-state=server] { font-size: 0; }
+  #editor-topbar #autosave-indicator[data-save-state=server]::after { content: "已保存"; font-size: 12px; }
+}
+@media (min-width: 768px) and (max-width: 980px) {
+  body.proposal-ui.edit-mode { --ui-rail-width: 72px; --ui-brand-width: 52px; }
+  .proposal-ui.edit-mode .ui-brand-copy, #edit-toolbar .editor-nav-heading,
+  #editor-left-actions::before, #editor-history::before, #editor-save-status::before,
+  body.proposal-ui.edit-mode #editor-topbar #btn-save > span { display: none; }
+  .proposal-ui.workspace-ready.edit-mode .title-bar { padding: 0 9px; }
+  body.proposal-ui.workspace-ready.edit-mode #editor-topbar { padding: 0 8px; gap: 4px; }
+  body.proposal-ui.edit-mode #editor-topbar #editor-left-actions { gap: 1px; padding-left: 42px; }
+  body.proposal-ui.edit-mode #editor-topbar #editor-floor-menu { min-width: 60px; max-width: 96px; }
+  body.proposal-ui.edit-mode #editor-topbar #editor-center-actions { gap: 6px; }
+  body.proposal-ui.edit-mode #editor-topbar #editor-view .view-btn { width: 57px; gap: 4px; }
+  body.proposal-ui.edit-mode #editor-topbar #editor-layers-toggle { padding-inline: 7px; gap: 4px; }
+  body.proposal-ui.edit-mode #editor-topbar #btn-edit-toggle { padding-inline: 12px; }
+  body.proposal-ui.workspace-ready.edit-mode #edit-toolbar { padding: 8px 6px; }
+  body.proposal-ui.edit-mode #edit-toolbar :is(#editor-workspaces button, #btn-settings, #btn-editor-help) {
+    flex-direction: column; justify-content: center; gap: 4px; padding: 0;
+    font-size: 12px; height: 58px; min-height: 58px; text-align: center;
+  }
+}
+
+@media (min-width: 768px) and (min-height: 720px) and (max-height: 810px) {
+  body.proposal-ui.workspace-ready.edit-mode #edit-toolbar { padding-block: 6px; }
+  body.proposal-ui.workspace-ready.edit-mode #edit-toolbar :is(#editor-workspaces button, #btn-settings, #btn-editor-help) {
+    height: 48px; min-height: 48px; gap: 2px; font-size: 11px;
+  }
+  body.proposal-ui.workspace-ready.edit-mode #edit-toolbar #editor-favorites { padding-top: 4px; margin-top: 2px; }
+}

@@ -1,0 +1,202 @@
+/* Shared control finish. Load after feature styles so new scroll containers and
+   dynamically created selects inherit the same theme without opt-in classes. */
+:root {
+  color-scheme: dark;
+  accent-color: var(--accent, #ffe74a);
+  --control-surface: #373d43;
+  --control-popup: #2e3338;
+  --control-text: #edf0f2;
+  --control-muted: #9ba3ab;
+  --scroll-track: #292e33;
+  --scroll-thumb: #68717a;
+  --scroll-thumb-hover: #b7ab69;
+}
+
+/* Firefox and native scroll surfaces use the standard scrollbar properties. */
+:root, :root * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+
+/* Blink/WebKit expose track, thumb and end buttons individually. Reset the
+   standard properties here, otherwise they override these pseudo-elements. */
+@supports selector(::-webkit-scrollbar) {
+  :root, :root * {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  :root::-webkit-scrollbar, :root *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  :root::-webkit-scrollbar-track, :root *::-webkit-scrollbar-track {
+    background: var(--scroll-track);
+    border-radius: 8px;
+    margin: 4px;
+  }
+  :root::-webkit-scrollbar-thumb, :root *::-webkit-scrollbar-thumb {
+    min-height: 32px;
+    min-width: 32px;
+    border: 2px solid var(--scroll-track);
+    border-radius: 8px;
+    background: var(--scroll-thumb);
+  }
+  :root::-webkit-scrollbar-thumb:hover, :root *::-webkit-scrollbar-thumb:hover {
+    background: var(--scroll-thumb-hover);
+  }
+  :root::-webkit-scrollbar-thumb:active, :root *::-webkit-scrollbar-thumb:active {
+    background: var(--accent);
+  }
+  :root::-webkit-scrollbar-button, :root *::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  :root::-webkit-scrollbar-corner, :root *::-webkit-scrollbar-corner {
+    background: var(--scroll-track);
+  }
+}
+
+.catalog-control-points { overscroll-behavior: contain; }
+
+/* Keep each select and its options in place: native value updates, labels,
+   disabled/hidden options and existing input/change handlers remain intact.
+   Important paint properties override older panel-ID rules, not field layout. */
+:root select {
+  color-scheme: dark;
+  min-height: 44px !important;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px !important;
+  border: 1px solid var(--control-border, #ffffff26) !important;
+  border-radius: 6px !important;
+  background-color: var(--control-surface) !important;
+  color: var(--control-text) !important;
+  font-family: inherit;
+  font-size: 16px !important;
+  line-height: 1.4;
+  cursor: pointer;
+}
+:root select:where(:not([multiple])):where(:not([size]), [size="1"]) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-inline-end: 36px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23bdc4cb' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 16px 16px !important;
+}
+:root select:hover:not(:disabled) { --control-border: #ffffff4d; }
+:root select:focus-visible {
+  --control-border: var(--accent);
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+:root select:disabled {
+  color: var(--control-muted) !important;
+  opacity: .55;
+  cursor: not-allowed;
+}
+:root select[hidden], :root select option[hidden], :root select optgroup[hidden] {
+  display: none !important;
+}
+:root select option, :root select optgroup {
+  background: var(--control-popup);
+  color: var(--control-text);
+}
+:root select option:disabled, :root select optgroup:disabled {
+  color: var(--control-muted);
+}
+
+/* Customizable native selects render the picker in the top layer, so it cannot
+   be clipped by the catalog, inspector or dialog. Older engines retain their
+   dark system picker; no scripted replacement or duplicate commit events. */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  :root select:where(:not([multiple])):where(:not([size]), [size="1"]),
+  :root select:where(:not([multiple])):where(:not([size]), [size="1"])::picker(select) {
+    appearance: base-select;
+  }
+  :root select:where(:not([multiple])):where(:not([size]), [size="1"]) {
+    padding-inline-end: 12px !important;
+    background-image: none !important;
+    align-items: center;
+    gap: 12px;
+  }
+  :root select::picker-icon {
+    flex-shrink: 0;
+    color: #bdc4cb;
+  }
+  :root select:open { --control-border: var(--accent); }
+  :root select:open::picker-icon { color: var(--accent); }
+  :root select::picker(select) {
+    box-sizing: border-box;
+    max-inline-size: calc(100dvw - 24px);
+    max-block-size: min(360px, calc(var(--visual-viewport-height, 100dvh) - 24px));
+    padding: 4px;
+    border: 1px solid #ffffff30;
+    border-radius: 8px;
+    background: var(--control-popup);
+    color: var(--control-text);
+    box-shadow: 0 12px 32px #0007;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  }
+  :root select option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    font-size: 16px;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  :root select option:checked {
+    background: #ffe74a1a;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  :root select option:where(:hover, :focus):not(:disabled) {
+    background: #ffffff12;
+    outline: none;
+  }
+  :root select option:checked:where(:hover, :focus) { background: #ffe74a26; }
+  :root select option:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+  :root select option::checkmark { color: var(--accent); }
+  :root select option:disabled { color: var(--control-muted); cursor: not-allowed; }
+}
+
+/* Use the native dark/yellow slider to retain its filled value track and
+   keyboard/touch behavior. The input's hit area is larger than its track. */
+:root input[type="range"] {
+  accent-color: var(--accent);
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+:root input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+:root input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
+
+@media (forced-colors: active) {
+  :root, :root * { scrollbar-color: auto; scrollbar-width: auto; }
+  :root select {
+    background-color: Canvas !important;
+    color: CanvasText !important;
+    border-color: ButtonText !important;
+  }
+  :root select option:checked { background: Highlight; color: HighlightText; }
+  :root input[type="range"] { accent-color: auto; }
+}

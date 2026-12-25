@@ -1,0 +1,11 @@
+#collection-position {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#collection-position .field-hint { margin: 0; }
+#collection-recenter { min-height: 44px; }
+body.edit-mode:not(.collection-picking) #labels .device-label.cluster.selected {
+  cursor: grab;
+  touch-action: none;
+}

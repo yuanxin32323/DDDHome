@@ -1,0 +1,471 @@
+/* Same surface on the 3D label and in its menu swatch. The extra scope on
+   text supersedes the older .device-label name/value styles without !important. */
+.label-face {
+  --face-cap: 176px;
+  --face-size: 13px;
+  --face-reading: 12px;
+  --face-tone: #c1ccd4;
+  --face-ink: #e0e7ec;
+  --face-dark: #131e26ed;
+  --face-rim: #c1d0d944;
+  --face-glow: transparent;
+  --face-shadow: 0 4px 12px #03090d45, 0 1px 3px #03090d33;
+  --face-tint: var(--face-tone);
+  --face-track: linear-gradient(to right, var(--face-tone) var(--face-level), #ffffff29 var(--face-level));
+  display: inline-flex;
+  position: relative;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: var(--face-cap);
+  min-width: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  color: var(--face-ink);
+  font: 600 var(--face-size)/1.3 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-align: left;
+  text-shadow: none;
+}
+.label-face[data-lit] {
+  --face-tone: #8de8c3;
+  --face-ink: #f2f7f8;
+  --face-dark: #0c191deb;
+  --face-rim: #8de8c355;
+  --face-glow: #6affe770;
+}
+.face-surface {
+  display: flex;
+  position: relative;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1;
+}
+:is(.proposal-ui.workspace-ready #labels .device-label, #label-style-menu) .label-face[data-style] .face-surface {
+  & :is(.name, .value) {
+    margin: 0;
+    min-width: 0;
+    font: inherit;
+    color: inherit;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .value {
+    flex: none;
+    max-width: 82px;
+    font-size: var(--face-reading);
+    color: var(--face-tint);
+    font-weight: var(--face-weight, 600);
+  }
+  & .name[hidden] + .value { max-width: 100%; }
+}
+.label-face .value span { color: var(--face-rest, #b7c5cf); font-weight: 500; }
+.label-face .face-icon {
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--face-tone);
+}
+
+/* 11 · 智能微标. The disc stays on the anchor. Only the caption swaps sides. */
+.label-face[data-style=smart] {
+  --face-size: 13.5px;
+  --face-ink: #f5fafb;
+  --face-reading: 12px;
+  max-width: none;
+  & .face-surface {
+    gap: 0;
+    padding: 0;
+    border-radius: 22px;
+    background: #15242df0;
+    box-shadow: inset 0 0 0 1px #cce7ec38, var(--face-shadow);
+  }
+  & .smart-disc {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: #f5fafb;
+    background: #25353f;
+    box-shadow: inset 0 0 0 1px #cce4ef55;
+  }
+  & .face-icon { color: inherit; width: 26px; height: 26px; padding: 4px; border-radius: 50%; }
+  &[data-lit] .smart-disc { color: #123a32; background: #8bf7d3; }
+  &[data-lit][data-meter] .smart-disc {
+    background: conic-gradient(#8bf7d3 var(--face-level), #42585a var(--face-level));
+  }
+  &[data-lit] .face-icon {
+    background: linear-gradient(135deg,#b4ffe3,#72e4b8);
+    box-shadow: 0 0 0 1.5px #15352f;
+  }
+  &[data-offline] .smart-disc { color: #bdcad1; box-shadow: none; outline: 1.5px dashed currentColor; outline-offset: -1.5px; }
+  &[data-offline] .smart-disc::after {
+    content: "";
+    position: absolute;
+    width: 24px;
+    height: 1.5px;
+    transform: rotate(45deg);
+    background: currentColor;
+    box-shadow: 0 0 0 2px #25353f;
+  }
+  &[data-group] .smart-count {
+    position: absolute;
+    right: -3px;
+    top: -3px;
+    padding: 0 3px;
+    min-width: 16px;
+    border-radius: 9px;
+    font-size: 11px;
+    text-align: center;
+    line-height: 14px;
+    color: #dcf8ee;
+    background: #172932;
+    border: 1px solid #a4fadc;
+  }
+  &[data-pile] .smart-disc {
+    font-size: 16px;
+    color: #eef6ff;
+    background: #29394b;
+    box-shadow: inset 0 0 0 1.5px #cee4ff, 2px -2px #a8cdef, 4px -4px #334762;
+  }
+  &[data-pile] .face-icon { display: none; }
+  & :is(.smart-short, .smart-full) {
+    position: absolute;
+    visibility: hidden;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 78px;
+    padding-inline: 7px 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .smart-full {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 148px;
+  }
+  &[data-pile] .smart-full { display: none; }
+}
+[data-smart-side=left] .label-face[data-style=smart] {
+  & .face-surface { flex-direction: row-reverse; }
+  & :is(.smart-short, .smart-full) { padding-inline: 12px 7px; }
+}
+:is(#label-style-menu, [data-smart-mode=short]) .label-face[data-style=smart] .smart-short,
+[data-smart-mode=full] .label-face[data-style=smart] .smart-full {
+  position: static;
+  visibility: inherit;
+}
+
+/* 01 · 微光胶囊 */
+.label-face[data-style=pill] {
+  & .face-surface {
+    padding: 7px 12px;
+    gap: 8px;
+    border-radius: 40px;
+    background: var(--face-dark);
+    box-shadow: inset 0 0 0 1px var(--face-rim), var(--face-shadow);
+  }
+  & .name:not([hidden]) + .value { padding-left: 8px; border-left: 1px solid #ffffff2b; }
+  & .face-icon { width: 15px; height: 15px; }
+}
+.label-face:is([data-style=pill]:not([data-group]), [data-style=bare]) .face-surface::before {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--face-tone);
+  box-shadow: 0 0 8px var(--face-glow);
+}
+.label-face[data-lit]:is([data-style=pill], [data-style=bare]) .face-surface::before { background: var(--face-tone); }
+
+/* 02 · 图标双行 */
+.label-face:is([data-style=tile], [data-style=bare]) .face-surface {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1px 10px;
+  & .face-icon, &::before { grid-row: 1 / span 2; }
+  & :is(.name, .value) { grid-column: 2; }
+}
+.label-face[data-style=tile] {
+  & .face-surface {
+    padding: 7px 12px 7px 8px;
+    border-radius: 14px;
+    background: linear-gradient(115deg, #344049, #202b33 85%);
+    box-shadow: inset 0 1px 0 #efffff26, inset 0 0 0 1px #d9fff511, var(--face-shadow);
+  }
+  & .face-icon { width: 34px; height: 34px; padding: 7px; background: #b9cdeb14; border-radius: 10px; }
+  &[data-lit] .face-surface { background: linear-gradient(115deg, #2d4443, #1b2a30 85%); }
+  &[data-lit] .face-icon { background: #8de8c323; fill: #94ffd339; }
+}
+
+/* 03 · 雾白浮标 */
+.label-face[data-style=bubble] {
+  --face-ink: #162d2e;
+  --face-tint: #52636e;
+  --face-rest: #52636e;
+  --paper: #e1e7eb;
+  padding-bottom: 18px;
+  &[data-lit] { --paper: #e0f8ef; --face-tint: #0c725a; --face-weight: 700; }
+  & .face-surface {
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 7px 10px;
+    box-shadow: var(--face-shadow);
+  }
+  & .face-surface::before {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    bottom: -4px;
+    border-radius: 0 0 2px;
+    background: var(--paper);
+    transform: rotate(45deg);
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 3px);
+    bottom: 2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--face-tone);
+    box-shadow: 0 0 0 3px var(--face-rim), 0 0 10px var(--face-glow);
+  }
+}
+
+/* 04 · 侧边光轨 */
+.label-face[data-style=edge] {
+  & .face-surface {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: start;
+    padding: 5px 13px 5px 11px;
+    gap: 1px;
+    background: linear-gradient(90deg, var(--face-dark) 35%, #0e171c88 76%, transparent);
+    text-shadow: 0 1px 4px #041014;
+  }
+  & .face-surface::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 3px;
+    height: 75%;
+    border-radius: 3px;
+    background: var(--face-tone);
+    box-shadow: 0 0 9px var(--face-glow);
+  }
+  &[data-meter]:not([data-group]) .value::after {
+    content: "";
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 7px;
+    width: 32px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--face-track);
+  }
+}
+
+/* 06 · 暖光分栏 */
+.label-face[data-style=split] {
+  --face-tint: #e0e7ec;
+  --face-rest: #bac7d0;
+  & .face-surface {
+    overflow: hidden;
+    padding-left: 9px;
+    min-height: 32px;
+    border-radius: 7px;
+    gap: 6px;
+    background: #171c21f5;
+    box-shadow: inset 0 0 0 1px #ffffff26, var(--face-shadow);
+  }
+  & .face-surface:has(.value[hidden]) { padding-right: 9px; }
+  & .value { padding: 8px; min-width: 34px; text-align: center; background: #394753; }
+  &[data-lit] { --face-tone: #ffdb96; --face-tint: #322716; --face-rest: #584322; --face-weight: 700; }
+  &[data-lit] .value { background: var(--face-tone); }
+}
+
+/* 07 · 折线引标 */
+.label-face[data-style=leader] {
+  padding: 0 0 23px 23px;
+  & .face-surface {
+    padding: 0 4px 6px;
+    border-bottom: 1px solid var(--face-tone);
+    gap: 9px;
+    text-shadow: 0 1px 3px #040d12, 0 0 6px #060d12;
+    background: linear-gradient(0deg, #0b161f95, transparent);
+  }
+  & .face-surface::before {
+    content: "";
+    position: absolute;
+    right: 100%;
+    bottom: -1px;
+    width: 23px;
+    height: 1px;
+    transform: rotate(-45deg);
+    transform-origin: right;
+    background: var(--face-tone);
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--face-tone);
+    box-shadow: 0 0 0 3px #101b21, 0 0 0 4px var(--face-rim), 0 0 12px var(--face-glow);
+  }
+}
+
+/* Live leaders share one point and one segment, even on expanded members.
+   Keep the menu's fixed 45-degree swatch independent of canvas geometry. */
+#labels .label-face[data-style=leader] {
+  align-self: stretch;
+  flex: auto;
+  /* Positions come from the same animation frame as the button. Even the
+     global reduced-motion 0.01ms transition delays the pin by one frame. */
+  &, & .face-surface, & .face-surface::before, &::after { transition: none !important; }
+  padding: 0 var(--pin-right, 0px) var(--pin-rise, 23px) var(--pin-left, 23px);
+  & .face-surface { position: static; }
+  &:not([data-pinned])::after,
+  &:not([data-pinned]) .face-surface::before { display: none; }
+  & .face-surface::before, &::after {
+    inset: calc(50% + var(--pin-y)) auto auto calc(50% + var(--pin-x));
+  }
+  & .face-surface::before {
+    width: var(--pin-length);
+    transform: translateY(-50%) rotate(var(--pin-angle));
+    transform-origin: left center;
+  }
+  &::after { transform: translate(-50%, -50%); }
+}
+
+/* 08 · 悬浮徽章 */
+.label-face[data-style=badge] {
+  --face-reading: 11px;
+  --face-diameter: 38px;
+  & .face-surface {
+    display: grid;
+    padding-top: 4px;
+    grid-template-columns: 1fr var(--face-diameter) 1fr;
+    gap: 5px 0;
+    text-shadow: 0 1px 3px #050e14, 0 0 6px #050e14;
+  }
+  & .face-icon {
+    width: var(--face-diameter);
+    height: var(--face-diameter);
+    grid-column: 2;
+    padding: 8px;
+    border-radius: 50%;
+    color: #c6d3de;
+    background: #26333df2;
+    box-shadow: inset 0 0 0 1px #a0bccc66, var(--face-shadow);
+  }
+  &[data-lit] .face-icon {
+    background: linear-gradient(145deg, #c7ffe9, #70d7b2);
+    color: #123b31;
+    box-shadow: 0 0 0 4px #8de8c317, var(--face-shadow);
+  }
+  & .name { grid-column: 1 / -1; text-align: center; }
+  & .value {
+    grid-area: 1 / 3;
+    place-self: start;
+    transform: translate(-7px, -4px);
+    background: #0a171cf7;
+    box-shadow: 0 0 0 1px var(--face-rim), 0 1px 4px #0004;
+    border-radius: 10px;
+    padding: 2px 6px;
+  }
+}
+
+/* 09 · 分段灯尺 */
+.label-face[data-style=scale] {
+  & .face-surface {
+    justify-content: space-between;
+    padding: 8px 11px;
+    gap: 12px;
+    background: linear-gradient(155deg, #27363f, #111c22);
+    box-shadow: inset 0 0 0 1px #dcf2ff24, var(--face-shadow);
+    border-radius: 8px;
+  }
+  &[data-meter] .face-surface { padding-bottom: 19px; }
+  &[data-meter] .face-surface::after {
+    content: "";
+    position: absolute;
+    bottom: 8px;
+    left: 11px;
+    right: 11px;
+    height: 4px;
+    border-radius: 1px;
+    background: var(--face-track);
+    mask: linear-gradient(to right, #000 0 calc(100% - 1.5px), transparent 0) 0 / calc(100% / var(--face-steps)) 100%;
+  }
+}
+
+/* 10 · 无框微标 */
+.label-face[data-style=bare] .face-surface {
+  padding-left: 5px;
+  text-shadow: 0 1px 2px #040b0d, 0 0 6px #050d11, 0 0 12px #050d11;
+}
+.label-face[data-style=bare] .face-surface::before {
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 0 3px #111b22, 0 0 0 4px var(--face-rim), 0 0 14px 2px var(--face-glow);
+}
+.label-face[data-style=bare][data-group] .face-surface::before { border-radius: 2px; transform: rotate(45deg); }
+
+/* Expanded members keep the existing slots and the real animated leaders. */
+@media (max-width: 900px) {
+  .label-face { --face-cap: 148px; --face-size: 12px; --face-reading: 11px; }
+  .label-face:is([data-style=pill], [data-style=split], [data-style=scale]) .face-surface { gap: 5px; padding-inline: 7px; }
+  .label-face[data-style=split] .face-surface { padding-right: 0; }
+  .label-face[data-style=badge] {
+    --face-diameter: 29px;
+    & .face-surface { gap: 3px 0; }
+    & .face-icon { padding: 5px; }
+    & .value { padding: 1px 4px; }
+  }
+}
+.expanded-light .label-face:not([data-style=smart]) {
+  --face-cap: 108px;
+  --face-size: 12px;
+  --face-reading: 11px;
+  & .face-surface { gap: 4px; padding-inline: 5px; }
+  &[data-style=pill] .name:not([hidden]) + .value { padding-left: 4px; }
+  &[data-style=split] .face-surface { padding-right: 0; }
+  &[data-style=split] .face-icon { width: 14px; height: 14px; }
+  &[data-style=split] .value { padding: 8px 4px; }
+  &[data-style=bubble] {
+    padding: 0;
+    &::after, & .face-surface::before { display: none; }
+  }
+  &:is([data-style=tile], [data-style=bare], [data-style=edge]) .face-surface {
+    gap: 1px 7px;
+    padding: 4px 8px;
+  }
+  &[data-style=tile] .face-icon { width: 25px; height: 25px; padding: 4px; border-radius: 7px; }
+  &[data-style=badge] {
+    --face-diameter: 24px;
+    & .face-surface { gap: 1px 0; padding: 3px 0 0; }
+    & .face-icon { padding: 4px; }
+    & .value { padding: 1px 3px; transform: translate(-3px, -2px); }
+  }
+}

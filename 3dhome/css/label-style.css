@@ -1,0 +1,128 @@
+/* Split visibility / appearance control. Position the popover relative to
+   the whole right-hand toolbar so it also fits to the left of the 3D switch. */
+.ui-stage-actions { position: relative; }
+#scene-tag-controls:not([hidden]) { display: flex; }
+#scene-tag-controls[hidden], #label-style-menu[hidden] { display: none; }
+.proposal-ui:not(.edit-mode) .ui-stage-actions #scene-tag-controls #scene-tags-toggle {
+  border-radius: 10px 0 0 10px;
+  padding-inline: 10px;
+}
+#label-style-toggle {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 34px;
+  height: 44px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--ui-line);
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+}
+#scene-tags-toggle[aria-pressed=true] + #label-style-toggle,
+#label-style-toggle:is(:hover, [aria-expanded=true]) {
+  background: var(--ui-expanded);
+  border-color: var(--ui-accent-line);
+  color: var(--accent);
+}
+#label-style-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+@media (pointer: coarse) {
+  #label-style-toggle { width: 44px; }
+}
+@container preview-head (min-width: 601px) and (max-width: 970px) {
+  .proposal-ui.workspace-ready:not(.edit-mode) #floor-rail { max-width: calc(100cqi - 490px); }
+}
+@container preview-head (max-width: 600px) {
+  .ui-stage-heading:has(+ .ui-stage-actions #scene-tag-controls:not([hidden])) { padding-right: 204px; }
+}
+
+#label-style-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(322px, 100cqi);
+  /* Leave the last option above the floating mode bar, including safe areas. */
+  max-height: calc(100dvh - var(--preview-top) - var(--dock-bottom) - 141px);
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid #b6d1dd35;
+  background: linear-gradient(145deg, #233239, #172127 75%);
+  color: var(--text);
+  box-shadow: 0 16px 48px #03070a75, 0 2px 6px #03070a45;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+#label-style-menu button {
+  display: grid;
+  grid-template-columns: 18px auto minmax(0, 1fr) 16px;
+  gap: 8px;
+  place-items: center;
+  background: none;
+  color: var(--text);
+  width: 100%;
+  padding: 6px 10px;
+  min-height: 57px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#label-style-menu button:hover { background: #cae5ff0c; }
+#label-style-menu button:focus-visible { outline-offset: -2px; }
+#label-style-menu .style-number { font: 12px Consolas, monospace; color: var(--muted); }
+#label-style-menu [aria-checked=true] {
+  color: var(--accent);
+  background: var(--ui-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--ui-accent-line);
+}
+#label-style-menu [aria-checked=true] .style-check {
+  width: 12px; height: 7px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-2px) rotate(-45deg);
+}
+@container preview-head (max-width: 600px) {
+  #label-style-menu { max-height: calc(100dvh - var(--preview-top) - var(--dock-bottom) - 178px); }
+  #label-style-menu button { padding-inline: 6px; gap: 4px; }
+}
+
+/* The projected button remains the hit target. The inner face owns all
+   decoration, including status, so the old binding dot must not overlap it. */
+body.proposal-ui.workspace-ready:not(.edit-mode):not(.view-plan) #labels .device-label.styled-label {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: max-content;
+  min-width: 44px;
+  max-width: none;
+  height: auto;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  opacity: 1;
+  transform: translate(-50%, -50%);
+  transition: none;
+  &::after { content: none; }
+  /* A projected device dot can land directly over the collection name. */
+  &.cluster.expanded { z-index: 2; }
+  &.expanded-light { width: 108px; height: 44px; }
+  /* Keep the icon centre at 24px even with the lighter 32px disc. */
+  &:has(> .label-face[data-style=smart]) {
+    z-index: 2;
+    width: max-content;
+    min-width: 48px;
+    height: 48px;
+    padding-inline: 8px;
+    &.expanded-light .smart-short { max-width: 60px; }
+  }
+  &:is(:hover,:focus-visible,.expanded,.selected) .label-face {
+    filter: brightness(1.13) drop-shadow(0 0 5px #8de8c340);
+  }
+  &:focus-visible { outline: 2px solid var(--accent); }
+}

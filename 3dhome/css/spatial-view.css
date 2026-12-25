@@ -1,0 +1,507 @@
+/* Single-floor monitor. */
+.proposal-ui .guide-icon svg { width: 42px; height: 42px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.proposal-ui .guide-desc { text-align: left; line-height: 1.8; color: var(--muted); }
+
+body.proposal-ui dialog#modal-overlay {
+  margin: 0; padding: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  border: 0; color: var(--text); background: #050c198c;
+}
+body.proposal-ui dialog#modal-overlay::backdrop { background: transparent; }
+#modal-overlay[data-require-choice] .modal-box { width: min(460px, 90vw); }
+#modal-overlay[data-require-choice] .modal-message { white-space: pre-line; overflow-wrap: anywhere; line-height: 2; }
+#modal-overlay[data-require-choice] .modal-actions { flex-wrap: wrap; }
+#new-floor-panel .floor-dimensions:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#new-floor-panel .floor-dimensions .field { min-width: 0; }
+#new-floor-panel [hidden] { display: none; }
+#new-floor-panel #nf-summary { margin: 0 0 14px; color: var(--ui-ice); }
+#new-floor-panel #nf-summary.invalid { color: var(--ui-danger); }
+#new-floor-panel input:invalid { outline: 1px solid var(--ui-danger); }
+.proposal-ui.workspace-ready .chrome { background: var(--bg); }
+/* Shared screen-space backdrop. The editor's metric drawing guides stay
+   in world space and do not control this grid. */
+.proposal-ui :is(#canvas-wrap, #editor-preview-viewport) {
+  isolation: isolate;
+  background: radial-gradient(ellipse 68% 61% at 51% 49%, #334245 0, #1e292f 55%, #151c21 80%, var(--bg) 100%);
+}
+.proposal-ui :is(#canvas-wrap, #editor-preview-viewport)::before {
+  content: "";
+  position: absolute;
+  inset: -72%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .78;
+  background-image: linear-gradient(#a9cecc11 1px, transparent 1px),
+                    linear-gradient(90deg, #a9cecc11 1px, transparent 1px);
+  background-size: clamp(38px, 4.48vw, 80px) clamp(38px, 4.48vw, 80px);
+  transform: scaleY(.675) rotate(23.63deg);
+  transition-property: none;
+  mask-image: radial-gradient(ellipse closest-side, #000 35%, #0008 57%, transparent 82%);
+}
+.proposal-ui #editor-preview-viewport::before { background-size: 24px 24px; }
+.proposal-ui.view-plan #canvas-wrap::before { transform: none; }
+.proposal-ui.view-morph #canvas-wrap::before {
+  transform: scaleY(calc(.675 + .325 * var(--plan-progress))) rotate(calc(23.63deg * (1 - var(--plan-progress))));
+}
+.proposal-ui.view-morph:not(.edit-mode) :is(#room-deck, #room-deck-handle, #scene-tag-controls) {
+  pointer-events: none; opacity: calc(1 - var(--plan-progress));
+}
+.proposal-ui.view-morph:not(.edit-mode) #room-deck { translate: calc(-100% * var(--plan-progress)) 0; }
+.proposal-ui.view-morph:not(.edit-mode) #labels {
+  opacity: max(0, 1 - 2.3 * var(--plan-progress), 2.3 * var(--plan-progress) - 1.3);
+}
+.proposal-ui.view-plan:not(.edit-mode,.view-morph) :is(#room-deck, #room-deck-handle, #scene-tag-controls) { visibility: hidden; }
+#floor-callouts, #floor-callouts svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+#floor-callouts { z-index: 4; }
+/* Screen coordinates are already interpolated by the 3D render loop. */
+#floor-callouts nav, #floor-callouts button { transition-property: color, background-color; }
+#floor-callouts[hidden], #floor-callouts button[hidden] { display: none; }
+#floor-callouts path { stroke: #a3ecd3be; stroke-width: 1; fill: none; }
+#floor-callouts circle { fill: var(--accent); stroke: #8de8c349; stroke-width: 6; paint-order: stroke; }
+#floor-callouts nav {
+  position: absolute; top: min(106px, 22%); bottom: min(100px, 19%); width: clamp(70px, 18vw, 144px);
+  overflow: hidden; scrollbar-width: thin; overscroll-behavior: contain;
+}
+#floor-callouts nav.scrollable { pointer-events: auto; overflow-y: auto; touch-action: pan-y; }
+#floor-callouts button {
+  pointer-events: auto; position: absolute; left: 0; display: flex; gap: 10px;
+  align-items: center; height: 48px; min-width: 48px; max-width: 100%; padding: 0 8px;
+  border: none; background: none; color: #eaf7f4; font-size: 15px; font-weight: 600;
+  text-shadow: 0 1px 4px #051413, 0 1px 12px #09191a;
+}
+#floor-callouts button::after {
+  content: ''; width: 6px; height: 6px; border: solid var(--accent); flex: none;
+  border-width: 1.5px 1.5px 0 0; transform: rotate(45deg);
+}
+#floor-callouts button:is(:hover,:focus-visible,[aria-expanded=true]) { color: var(--accent); background: var(--ui-accent-soft); border-radius: 8px; }
+#floor-callouts span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px) {
+  #floor-callouts nav { top: 128px; }
+  #floor-callouts button { padding: 0 5px; gap: 6px; font-size: 13px; }
+}
+.proposal-ui:not(.edit-mode) .ui-stage-actions #scene-tags-toggle:not([hidden]) {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--muted); background: var(--panel); font-size: 12px;
+  height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--ui-line);
+}
+.proposal-ui:not(.edit-mode) .ui-stage-actions #scene-tags-toggle:is([aria-pressed=true],:hover):not([hidden]) {
+  color: var(--accent); border-color: var(--ui-accent-line); background: var(--ui-expanded);
+}
+.ui-stage-actions button svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.45; }
+/* Keep measurements valid while HA updates a hidden, expanded collection. */
+.proposal-ui:not(.edit-mode) .stage.without-markers #labels,
+.proposal-ui:not(.edit-mode) .stage.without-markers #labels * { visibility: hidden !important; }
+#room-deck[hidden], .proposal-ui.edit-mode #room-deck { display: none; }
+#room-deck {
+  position: fixed; top: calc(var(--preview-top) + 94px); bottom: 120px; left: calc(var(--preview-edge) - 4px);
+  width: clamp(288px, 24vw, 378px); z-index: 9; padding: 2px 6px 12px 4px;
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; pointer-events: auto;
+}
+#room-deck section + section { margin-top: clamp(15px, 2.4vh, 29px); }
+:is(#room-deck, #scene-deck) h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 9px; font-weight: 600; font-size: 15px; }
+:is(#room-deck, #scene-deck) h2::before { content: ""; width: 6px; height: 6px; background: var(--accent); transform: rotate(45deg); }
+:is(#room-deck, #scene-deck) h2 span { max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#room-deck, #scene-deck) h2 i { height: 1px; background: linear-gradient(90deg, #bdd8d636, #bdd8d612); flex: 1; }
+:is(#room-deck, #scene-deck) h2 small { font-size: 10px; letter-spacing: .08em; color: var(--muted); font-weight: 400; }
+.room-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.proposal-ui #panel-dock .panel-header > div { min-width: 0; }
+.proposal-ui #panel-dock :is(.panel-title, .panel-room, #furniture-control-title) {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* The floor and active tools already have dedicated editor chrome. */
+body.proposal-ui.edit-mode .ui-stage-head { display: none; }
+/* Small visible badges, full keyboard and touch targets. */
+/* Named targets win over the transparent box of an unrelated selection.
+   The container and all leader lines remain transparent to input. */
+body.edit-mode #labels, body.edit-mode #plan-device-names { z-index: 15; }
+body.proposal-ui.edit-mode #labels .device-label:not(.compact-device) {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 44px; min-height: 44px; padding: 0; z-index: 5;
+  border: none; background: transparent; box-shadow: none; border-radius: 22px;
+  text-shadow: none; transform: translate(-50%, -50%); transition: none;
+  &:is(.selected,.expanded) { outline: none; }
+  &:focus-visible { outline: 2px solid var(--ui-ice); outline-offset: 1px; }
+  &::after { content: none; }
+  &.expanded-light { z-index: 9; }
+  &.cluster { z-index: 10; width: max-content; min-width: 72px; max-width: 164px; }
+  & .editor-label-face {
+    display: inline-flex; align-items: center; gap: 5px; min-width: 0;
+    padding: 2px 9px 2px 2px; min-height: 28px; border-radius: 20px;
+    background: #15242df2; color: #eef6f8;
+    box-shadow: inset 0 0 0 1px #cce7ec44, 0 2px 6px #07121845;
+  }
+  & svg {
+    box-sizing: border-box; flex: none; height: 24px; width: 24px; padding: 4px;
+    border-radius: 50%; color: #e1edf1; background: #293c47;
+    stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  }
+  &.on svg { background: #8bf7d3; color: #123a32; }
+  /* Keep a 44px grip for moving a selected lamp within its clickable card. */
+  &.light-handle:not([data-closing]) .editor-label-face svg {
+    width: 44px; height: 44px; margin: -10px; padding: 14px;
+    background: radial-gradient(circle, #293c47 11.5px, transparent 12px);
+    cursor: inherit; touch-action: none;
+  }
+  &.light-handle.selected .editor-label-face svg { cursor: grab; }
+  &.light-handle.on:not([data-closing]) .editor-label-face svg {
+    background: radial-gradient(circle, #8bf7d3 11.5px, transparent 12px);
+  }
+  & .editor-label-text { min-width: 0; text-align: left; }
+  & :is(.name,.value):not([hidden]) { display: block; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 550; }
+  & .name { color: #f3f8fa; }
+  & .value { color: #bfced6; font-size: 11px; }
+  &.on .value { color: var(--accent); }
+  &.cluster .value { display: none; }
+  &.cluster .editor-label-face { padding-right: 12px; gap: 6px; }
+  &.cluster .editor-label-face::after {
+    content: ''; flex: none; width: 5px; height: 5px; margin: -2px 0 0 1px;
+    border: solid #c5d6de; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+  }
+  &.expanded .editor-label-face::after { transform: rotate(225deg); margin-top: 3px; }
+  & .editor-label-count:not([hidden]) {
+    flex: none; border-radius: 10px; background: #38514f; color: #adf7db;
+    min-width: 17px; padding: 0 4px; font-size: 11px; font-weight: 650; line-height: 17px;
+  }
+  &:is(:hover,.expanded,.selected,:focus-visible) .editor-label-face {
+    background: #1b3838; box-shadow: inset 0 0 0 1px var(--accent), 0 2px 6px #08161657;
+  }
+}
+body.edit-mode.device-dragging :is(#labels .device-label, #plan-device-names .plan-device-name) { pointer-events: none !important; }
+body.edit-mode:not(.view-plan) #labels .light-leader {
+  background: linear-gradient(90deg, #9cdcca52, #b3fbe0a6);
+}
+body.edit-mode:not(.view-plan) #labels .light-leader::after {
+  width: 5px; height: 5px; top: -2px; right: -2px;
+  background: #a1ebd5; box-shadow: none;
+}
+body.proposal-ui.edit-mode.quiet-labels #labels .device-label:not(.selected,.expanded-light) .name:not([hidden]) + .value {
+  display: none;
+}
+body.proposal-ui.edit-mode #plan-device-names .plan-device-name {
+  background: #15242de8; padding-inline: 8px; border-radius: 13px;
+  font-size: 12px; color: #f1f8fa; box-shadow: inset 0 0 0 1px #cce7ec30;
+}
+body.proposal-ui.edit-mode #plan-device-names .plan-device-name:is(.selected,.expanded-light) {
+  color: #adf7db; box-shadow: inset 0 0 0 1px var(--accent);
+}
+.label-guide {
+  position: absolute; height: 1px; pointer-events: none; transform-origin: 0 50%;
+  background: linear-gradient(90deg, #a0ecdbb8, #d0f9f0a1);
+}
+.label-guide::after {
+  content: ''; position: absolute; right: -2px; top: -2px;
+  width: 5px; height: 5px; background: #b4f8e4; border-radius: 50%;
+  box-shadow: 0 0 0 1px #14282488;
+}
+body.proposal-ui.edit-mode #editor-inspector-header { gap: 5px; padding: 0 12px; }
+body.proposal-ui.edit-mode #editor-inspector-header button {
+  font-size: 13px; font-weight: 500; padding-inline: 10px; flex-shrink: 0;
+  min-height: 44px; color: var(--muted); white-space: nowrap;
+}
+body.proposal-ui.edit-mode #editor-inspector-header button[aria-pressed] {
+  align-self: stretch; flex: 1 1 auto; padding-inline: 4px; border-radius: 0; border-bottom: 2px solid transparent;
+}
+body.proposal-ui.edit-mode #editor-inspector-header button[aria-pressed=true] {
+  border-color: var(--accent); color: var(--accent); font-weight: 600;
+}
+body.proposal-ui.edit-mode #editor-inspector-header #editor-inspector-toggle {
+  margin-left: auto; padding-inline: 6px; font-size: 12px;
+}
+body.proposal-ui.edit-mode #editor-inspector-header button:hover,
+body.proposal-ui.edit-mode #editor-mini-preview button:hover { background: var(--ui-accent-soft); color: var(--accent); }
+body.proposal-ui.edit-mode.editor-inspector-collapsed #editor-inspector-header button[aria-pressed] { display: none; }
+@media (min-width: 768px) {
+  body.proposal-ui.edit-mode.editor-inspector-collapsed #panel-dock {
+    width: auto; border-bottom: 1px solid var(--ui-line); border-bottom-left-radius: 8px;
+  }
+  body.proposal-ui.edit-mode #panel-dock .panel-header {
+    padding: 12px 18px; min-height: 54px;
+  }
+  body.proposal-ui.edit-mode #panel-dock .panel-body { padding: 16px 18px; }
+  body.proposal-ui.edit-mode #panel-dock .panel-header :is(h3,.panel-title) { font-size: 16px; }
+}
+#panel-dock #editor-floor-properties .panel-header { gap: 12px; }
+#panel-dock #editor-floor-properties h3 { flex: none; white-space: nowrap; }
+#panel-dock #editor-floor-caption {
+  margin: 0 0 0 auto; min-width: 0; color: var(--muted); font-size: 12px;
+  white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+}
+#editor-floor-properties .editor-floor-row {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px;
+}
+#editor-floor-properties .editor-floor-row > button { min-height: 44px; padding: 8px; }
+#editor-floor-properties .field-error { grid-area: 2 / 1 / 3 / 3; }
+body.proposal-ui.edit-mode #editor-mini-preview .editor-preview-heading { padding-inline: 10px; gap: 6px; }
+body.proposal-ui.edit-mode #editor-mini-preview button { font-size: 12px; }
+body.proposal-ui.edit-mode #editor-mini-preview button:focus-visible { outline-offset: -2px; }
+body.proposal-ui.edit-mode #editor-mini-preview #editor-preview-toggle {
+  flex: 1; display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 13px;
+}
+#editor-preview-toggle svg { width: 17px; height: 17px; fill: none; stroke: var(--accent); stroke-width: 1.4; }
+#editor-preview-toggle::after { content: '＋'; margin-left: auto; font-size: 16px; color: var(--muted); }
+#editor-preview-toggle[aria-expanded=true]::after { content: '−'; }
+#editor-mini-preview [hidden] { display: none !important; }
+@media (min-width: 768px) {
+  #editor-preview-viewport { max-height: 25dvh; }
+}
+body.proposal-ui.edit-mode #editor-layout-tools .tool-group-title { display: none; }
+body.proposal-ui.edit-mode #btn-new-floor .text { display: inline; font-size: 13px; white-space: nowrap; }
+/* Share one toolbar position, switching its controls while drawing. */
+#plan-tool-stack {
+  position: fixed; z-index: 26; display: flex; justify-content: center;
+  top: calc(var(--viewport-top, 0px) + var(--ui-header-height) + 14px);
+  left: var(--ui-rail-width); right: var(--editor-inspector-width);
+  padding-inline: 6px; pointer-events: none; container-type: inline-size;
+}
+#plan-tool-stack .plan-toolbar {
+  align-items: center; justify-content: center; gap: 3px;
+  width: max-content; max-width: 100%; padding: 4px; box-sizing: border-box;
+  color: var(--ui-button-text); border-radius: 14px; pointer-events: auto;
+  background: color-mix(in srgb, var(--panel) 95%, transparent);
+  border: 1px solid var(--ui-line); box-shadow: 0 6px 16px #0002;
+}
+#plan-quick-tools, #drawing-actions { display: none; }
+.edit-mode #drawing-actions:not(.hidden) { display: flex; }
+@media (min-width: 768px) {
+  .editor-inspector-collapsed #plan-tool-stack { right: 86px; }
+  .proposal-ui.edit-mode[data-editor-workspace="layout"]:not(.draw-tool,.editor-library-open):not(:has(#selection-actions:not([hidden]))) #plan-quick-tools {
+    display: flex;
+  }
+}
+#plan-tool-stack button:not([hidden]) {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 44px; min-height: 44px; padding: 0 10px; white-space: nowrap;
+  color: inherit; background: none; border: none; border-radius: 10px;
+  font-size: 12px; cursor: pointer; touch-action: manipulation;
+}
+#plan-tool-stack button[hidden] { display: none; }
+#plan-tool-stack button:disabled { color: var(--muted); opacity: .55; cursor: default; }
+#plan-tool-stack button:enabled:is(:hover, :focus-visible, .has-underlay) {
+  color: var(--accent); background: var(--ui-accent-soft);
+}
+#plan-tool-stack button[aria-pressed=true] {
+  color: var(--accent); background: var(--ui-accent-soft); box-shadow: inset 0 0 0 1px var(--ui-accent-line);
+}
+#plan-tool-stack button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#plan-tool-stack svg { width: 18px; height: 18px; stroke-linecap: round; stroke-linejoin: round; }
+#drawing-actions svg, #plan-snap-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+#plan-tool-stack #plan-quick-tools button:is(:first-child,:last-child),
+#plan-tool-stack button[data-draw-action=finish]:enabled { color: var(--accent); }
+.plan-tool-divider { width: 1px; height: 20px; margin-inline: 3px; background: var(--ui-line); }
+#drawing-current { display: flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 10px; font-size: 12px; white-space: nowrap; color: var(--accent); }
+@container (max-width: 580px) {
+  #plan-tool-stack button:not([hidden]), #drawing-current { flex-direction: column; gap: 2px; padding: 4px; font-size: 11px; }
+  #drawing-current { min-width: 32px; }
+}
+body.proposal-ui.edit-mode #editor-more-menu .editor-more-items { display: flex; flex-direction: column; gap: 5px; }
+:is(#room-deck, #scene-deck) .room-tile {
+  --tile-shape: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%);
+  position: relative; display: flex; flex-direction: column; align-items: start; gap: 3px;
+  padding: 10px; min-height: 78px; height: clamp(78px, 10vh, 102px);
+  background: var(--ui-rim); clip-path: var(--tile-shape); border: 0; color: var(--text); text-align: left;
+  isolation: isolate; border-radius: 10px 0 10px 10px;
+}
+:is(#room-deck, #scene-deck) .room-tile::before {
+  content: ''; position: absolute; inset: 1px; z-index: -1;
+  clip-path: var(--tile-shape); background: var(--ui-tile); border-radius: inherit;
+}
+:is(#room-deck, #scene-deck) .room-tile svg { position: relative; z-index: 1; width: 21px; height: 21px; margin-bottom: auto; color: var(--muted); stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+:is(#room-deck, #scene-deck) .room-tile span, :is(#room-deck, #scene-deck) .room-tile small {
+  font-size: 12px; line-height: 1.3; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+}
+:is(#room-deck, #scene-deck) .room-tile small { font-size: 11px; color: var(--muted); }
+:is(#room-deck, #scene-deck) .room-tile.lit { background: linear-gradient(130deg, #5e9080, #37534e); }
+:is(#room-deck, #scene-deck) .room-tile.lit::before { background: var(--ui-expanded); }
+:is(#room-deck, #scene-deck) .room-tile.lit :is(svg, small) { color: var(--accent); }
+:is(#room-deck, #scene-deck) .room-tile:hover, :is(#room-deck, #scene-deck) .room-tile:focus-visible { background: var(--accent); filter: brightness(1.14); }
+:is(#room-deck, #scene-deck) .room-tile:focus-visible::before { inset: 3px; }
+:is(#room-deck, #scene-deck) .room-tile:active { filter: brightness(.83); }
+/* Preserve the 44px hit height and fixed projection anchor. */
+.proposal-ui:not(.edit-mode) .device-label-leader {
+  background: linear-gradient(90deg, #8de8c3b8, #ffffff42);
+}
+.proposal-ui:not(.edit-mode) .device-label-leader::after { box-shadow: 0 0 0 3px var(--ui-accent-soft); }
+.proposal-ui.workspace-ready:not(.edit-mode) #labels .device-label:not(.compact-device) {
+  background: #121b20eb;
+}
+.proposal-ui.workspace-ready:not(.edit-mode) #labels .device-label:is(.expanded, .selected, :hover, :focus-visible) {
+  background: var(--ui-expanded); border-color: var(--ui-accent-line);
+  box-shadow: 0 0 0 2px var(--ui-accent-soft), 0 5px 14px #0003;
+}
+.proposal-ui.workspace-ready:not(.edit-mode) #labels .device-label.expanded .name { color: var(--text); }
+.proposal-ui.workspace-ready:not(.edit-mode) #labels .device-label.on .value { color: var(--accent); }
+.proposal-ui.workspace-ready:not(.edit-mode) #labels .device-label.off .value { color: #d1dbe0; }
+.proposal-ui.workspace-ready:not(.edit-mode):not(.view-plan) #labels .device-label:not(.compact-device, .styled-label) {
+  --frame-color: #c0ced595;
+  border: 1px solid var(--frame-color); border-radius: 8px;
+  background: #0a171b66; box-shadow: 0 1px 4px #0003;
+  backdrop-filter: none; padding: 4px 8px;
+  &:not(.expanded-light) { width: 88px; min-width: 0; }
+  @media (max-width: 900px) {
+    &:not(.expanded-light) { width: 72px; padding-inline: 4px; }
+  }
+  text-shadow: 0 1px 3px #060e10, 0 0 5px #060e10;
+  &.on { --frame-color: #8de8c3de; }
+  & .name { font-size: 12px; font-weight: 550; }
+  & .value { font-size: 11px; margin-top: 1px; }
+  &:is(.expanded, .selected, :focus-visible, .pressing) {
+    background: #102326cc; border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--ui-accent-soft);
+  }
+  @media (hover: hover) {
+    &:hover { background: #102326b8; border-color: var(--accent); }
+  }
+}
+@media (max-width: 1200px) {
+  :is(#room-deck, #scene-deck) .room-tile { padding-inline: 7px; }
+  :is(#room-deck, #scene-deck) .room-tile span { font-size: 11px; }
+}
+@media (max-width: 767px) {
+  .proposal-ui:not(.edit-mode) .ui-stage-actions #scene-tags-toggle:not([hidden]) { font-size: 0; gap: 0; min-width: 44px; justify-content: center; }
+  .proposal-ui .ui-stage-actions { gap: 6px; }
+  .proposal-ui .ui-stage-actions .ui-summary-chip { display: none; }
+}
+
+/* Panel buttons share their state colors. The editor navigation owns its
+   flat buttons separately; the angled rim is a presentation-mode detail. */
+body.proposal-ui.workspace-ready :is(
+  #ai-modeling-dialog .ai-steps button,
+  #panel-dock .btn, #editor-library .btn, #editor-settings-dialog .btn,
+  #selection-actions button,
+  #ai-modeling-dialog button, .collection-action-btn,
+  #editor-library #catalog-grid .catalog-item, #editor-library .device-keyboard-place,
+  #editor-library #device-list-new-collection, #editor-library #device-catalog-settings,
+  .entity-picker-dialog footer button, .modal-actions button, .guide-actions button,
+  .furniture-control-actions button, #control-panel .row button
+) {
+  --cut: 7px;
+  --rim: var(--ui-rim);
+  --face: var(--ui-tile);
+  --ink: var(--ui-button-text);
+  --diagonal: calc(var(--cut) * .7071 + .85px);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: linear-gradient(225deg, var(--rim) var(--diagonal), transparent calc(var(--diagonal) + .7px)) border-box,
+              var(--face) padding-box, var(--rim) border-box;
+  color: var(--ink);
+  box-shadow: none;
+  font-weight: 500;
+  transition: color .14s, filter .14s;
+
+  &.catalog-item { --cut: 11px; }
+  @media (min-width: 768px) {
+    &:where(.edit-mode *) {
+      clip-path: none;
+      border-radius: 7px;
+      background: var(--face) padding-box, var(--rim) border-box;
+    }
+  }
+  &:is(.active, [aria-pressed=true], [aria-current=step], .primary, .ai-primary) {
+    --ink: var(--ui-ink);
+    --face: var(--ui-lit);
+    --rim: var(--ui-lit-rim);
+    font-weight: 650;
+  }
+  &:is([aria-expanded=true], .is-pending):not(.active) {
+    --face: var(--ui-expanded);
+    --rim: var(--ui-expanded-rim);
+    --ink: var(--ui-expanded-text);
+  }
+  &:is(.danger, .btn-danger, #btn-delete-floor, #selection-action-delete, [data-action=delete]) {
+    --ink: var(--ui-danger);
+    --rim: #784554;
+    --face: linear-gradient(135deg, #392637, #2a2130);
+  }
+  &:hover:not(:disabled, [aria-disabled=true]) { filter: brightness(1.14); }
+  &:active:not(:disabled, [aria-disabled=true]) { filter: brightness(.86); }
+  &:focus-visible {
+    --rim: var(--ui-ice);
+    outline: 2px solid var(--ui-ice);
+    outline-offset: -3px;
+    box-shadow: inset 0 0 0 3px var(--surface);
+  }
+  &:disabled { opacity: .48; filter: saturate(.6); }
+}
+
+/* Recessed fields, panel titles and transient surfaces. */
+.proposal-ui {
+  --on: var(--accent);
+  --accent-soft: var(--ui-accent-soft);
+  --ui-surface: var(--surface);
+  --ui-surface-2: var(--surface-2);
+  accent-color: var(--accent);
+}
+.proposal-ui :is(.guide-card, .modal-box, .help-box, #editor-settings-dialog .help-box,
+                 .selection-actions, #context-menu) {
+  background: var(--surface); border-color: var(--ui-line); border-radius: 5px;
+}
+.proposal-ui.workspace-ready :is(#editor-inspector-header, .panel-header, .ai-header, .ai-footer) {
+  background: var(--ui-panel-header); border-color: var(--ui-line);
+}
+.proposal-ui.workspace-ready :is(.panel-header .panel-title, .panel-header h3, .ai-header h2, .modal-title)::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; background: var(--accent);
+  margin: 0 10px 3px 2px; transform: rotate(45deg);
+}
+.proposal-ui.workspace-ready :is(.panel-footer, .ai-steps, #editor-preview-marker, .editor-preview-heading) {
+  background: var(--chrome); border-color: var(--ui-line);
+}
+.proposal-ui.workspace-ready :is(#panel-dock,#editor-library,#editor-settings-dialog,.entity-picker-dialog,#ai-modeling-dialog)
+  :is(input:not([type=range],[type=checkbox],[type=file]),textarea) {
+  background: var(--control-surface); border-radius: 4px; color: var(--text);
+}
+.proposal-ui input::placeholder, .proposal-ui textarea::placeholder { color: var(--ui-placeholder); opacity: 1; }
+.proposal-ui :is(input,textarea):not([type=checkbox],[type=range]):focus-visible {
+  outline: 2px solid var(--ui-ice); outline-offset: 1px;
+}
+.proposal-ui :is(.panel-body, .ai-body) input:is([type=checkbox], [type=range]) { accent-color: var(--accent); }
+.proposal-ui .switch .slider { background: var(--ui-rim); border-radius: 6px; }
+.proposal-ui .switch .slider::before { border-radius: 4px; }
+.proposal-ui .switch input:checked + .slider { background: var(--ui-lit); }
+.proposal-ui .switch input:checked + .slider::before { background: var(--ui-ink); }
+.proposal-ui .switch input:focus-visible + .slider { outline: 2px solid var(--ui-ice); outline-offset: 3px; }
+.proposal-ui .slider-wrap span { color: var(--accent); font-variant-numeric: tabular-nums; }
+.proposal-ui #labels .device-label.selected { outline-color: var(--accent); }
+
+.proposal-ui.edit-mode #editor-layout-tools .tool-btn.active {
+  color: var(--accent); background: var(--ui-accent-soft); box-shadow: inset 3px 0 var(--accent);
+}
+.proposal-ui.workspace-ready #ai-modeling-dialog { border-radius: 6px; }
+:root body.proposal-ui.workspace-ready #editor-library #catalog-grid .catalog-item img {
+  background: radial-gradient(ellipse at 50% 65%, var(--surface-3), var(--surface)); border-radius: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.proposal-ui.workspace-ready :is(button, summary) { transition-duration: 0s; }
+  /* Projected positions and inherited visibility must change in the same
+     frame. Even a sub-millisecond transition leaves stale touch targets. */
+  body.edit-mode :is(#labels, #plan-device-names, #device-placeholders) * {
+    transition: none !important;
+  }
+}
+
+.proposal-ui.workspace-ready #floor-switcher .floor-btn .text { color: inherit; }
+.proposal-ui.edit-mode #editor-topbar #editor-view #view-switcher {
+  background: transparent; border: 0; padding: 0; gap: 3px; border-radius: 0;
+}
+.proposal-ui.workspace-ready .ui-brand-mark {
+  background: var(--ui-tile); border-color: var(--ui-accent-line); border-radius: 3px;
+}
+.proposal-ui .ui-summary-chip, .proposal-ui #ha-status-bar {
+  border-radius: 3px; background: var(--bg-deep);
+}
+.proposal-ui #editor-workspaces button > svg { stroke: currentColor; }
+
+/* The shared right column keeps the same width for browsing and editing.
+   The canvas and the projection stay in place while the catalog opens. */
+@media (min-width: 768px) {
+  body.proposal-ui.editor-workbench-ready.edit-mode.editor-library-open
+    #editor-library:has(> :is(#catalog-panel, #device-catalog-panel, #editor-layout-tools):not(.hidden)) {
+    inset-inline: auto 0; width: var(--editor-inspector-width);
+    border-left: 1px solid var(--border); border-right: 0; box-shadow: -12px 0 30px #0002;
+  }
+  body.proposal-ui.editor-workbench-ready.edit-mode.editor-library-open:has(
+    #editor-library > :is(#catalog-panel, #device-catalog-panel, #editor-layout-tools):not(.hidden)
+  ) #panel-dock { visibility: hidden; pointer-events: none; }
+}

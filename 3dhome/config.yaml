@@ -1,0 +1,21 @@
+name: DDDHome
+version: "1.0.4"
+slug: 3dhome
+description: 3D floor-plan editor and smart-home dashboard
+url: https://github.com/yuanxin32323/DDDHome
+arch:
+  - amd64
+  - aarch64
+startup: services
+boot: auto
+ingress: true
+ingress_port: 28256
+homeassistant_api: true
+auth_api: true
+panel_admin: true
+panel_icon: mdi:home-floor-3d
+panel_title: DDDHome
+environment:
+  ADDON_INGRESS: "1"
+options: {}
+schema: {}

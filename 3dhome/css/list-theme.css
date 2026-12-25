@@ -1,0 +1,143 @@
+/* Shared list surfaces. Load after feature styles; row layout and native
+   interaction remain feature-owned. */
+:root {
+  --list-surface: rgba(255, 255, 255, .05);
+  --list-hover: rgba(255, 255, 255, .10);
+  --list-pressed: rgba(255, 255, 255, .14);
+  --list-selected: rgba(255, 231, 74, .10);
+  --list-line: rgba(97, 97, 97, .25);
+  --list-border: rgba(97, 97, 97, .4);
+  --list-text: #c9c9c9;
+  --list-muted: #a8afb5;
+}
+
+/* Each list has one outer edge; rows have only a bottom separator. */
+.workspace-ready :is(#panel-dock, #editor-library, .entity-picker-dialog)
+:is(#device-list-items, #device-catalog-list, .entity-picker-list, .catalog-control-points) {
+  box-sizing: border-box;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--list-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.workspace-ready :is(#panel-dock, #editor-library, .entity-picker-dialog)
+:is(#device-list-items, #device-catalog-list, .entity-picker-list):empty {
+  border: 0;
+}
+
+/* Explicit surfaces prevent these rules from styling canvas labels or normal
+   form fields. The specificity also replaces earlier panel button finishes. */
+:root body.workspace-ready :is(#panel-dock, #editor-library, .entity-picker-dialog, #context-menu, #editor-layer-menu)
+:is(.entity-picker-option, .existing-device-row, .device-catalog-item, .catalog-item, .ctx-item, .canvas-layer-row, :where(.entity-picker-list > .device-label-setting)) {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--list-line);
+  border-radius: 0;
+  background: var(--list-surface);
+  box-shadow: none;
+  color: var(--list-text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  transform: none;
+  transition: background-color .12s ease, color .12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+:root body.workspace-ready :is(#panel-dock, #editor-library, .entity-picker-dialog, #context-menu)
+:is(.entity-picker-option, .existing-device-row, .device-catalog-item, .catalog-item, .ctx-item, :where(.entity-picker-list > .device-label-setting)):last-child {
+  border-bottom: 0;
+}
+@media (any-hover: hover) {
+  :root body.workspace-ready:where(:not(.touch-input)) :is(#panel-dock, #editor-library, .entity-picker-dialog, #context-menu, #editor-layer-menu)
+  :is(.entity-picker-option, .existing-device-row, .device-catalog-item, .catalog-item, .ctx-item, .canvas-layer-row, :where(.entity-picker-list > .device-label-setting)):hover:not(:disabled) {
+    background: var(--list-hover);
+  }
+}
+:root body.workspace-ready :is(#panel-dock, #editor-library, .entity-picker-dialog, #context-menu, #editor-layer-menu)
+:is(.entity-picker-option, .existing-device-row, .device-catalog-item, .catalog-item, .ctx-item, :where(.entity-picker-list > .device-label-setting)):active:not(:disabled) {
+  background: var(--list-pressed);
+  transition-duration: 0s;
+}
+:root body.workspace-ready :is(#panel-dock, #editor-library, .entity-picker-dialog, #context-menu, #editor-layer-menu)
+:is(.entity-picker-option, .existing-device-row, .device-catalog-item, .catalog-item, .ctx-item, :where(.entity-picker-list > .device-label-setting)):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+:root body.workspace-ready :is(#panel-dock, #editor-library, .entity-picker-dialog)
+:is(.entity-picker-option, .device-catalog-item, .catalog-item):is(.active, [aria-selected="true"]),
+:root body.workspace-ready :is(#panel-dock, #editor-library, .entity-picker-dialog) .entity-picker-list > .device-label-setting:has(input:checked) {
+  background: var(--list-selected);
+  color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+:root body.workspace-ready :is(#panel-dock, #editor-library, .entity-picker-dialog)
+:is(.entity-picker-option, .existing-device-row, .catalog-item):disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.workspace-ready :is(.entity-picker-option strong, .existing-device-name, .device-catalog-name) {
+  font-size: 14px;
+  font-weight: 400;
+}
+.workspace-ready :is(.entity-picker-option span, .existing-device-meta, .device-catalog-entity) {
+  font-size: 12px;
+  color: var(--list-muted);
+}
+.workspace-ready .entity-picker-option strong { line-height: 1.5; }
+.workspace-ready .entity-picker-option span { margin-top: 4px; }
+.workspace-ready :is(.entity-picker-list, #device-list-items, #device-catalog-list) { overscroll-behavior: contain; }
+.workspace-ready .entity-picker-list > .device-label-setting { cursor: pointer; }
+.workspace-ready .entity-picker-list > .device-label-setting input { flex-shrink: 0; }
+:root body.workspace-ready #context-menu .ctx-danger { color: #ff8585; }
+
+/* Models use the same rows, keeping thumbnails and existing drag targets. */
+.workspace-ready :is(#panel-dock, #editor-library) #catalog-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  align-content: start;
+}
+:root body.workspace-ready :is(#panel-dock, #editor-library) .catalog-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  height: auto;
+  min-height: 80px;
+  padding: 10px 12px;
+}
+.workspace-ready .catalog-item img { flex: 0 0 80px; width: 80px; height: 50px; object-fit: contain; }
+.workspace-ready .catalog-item > span { min-width: 0; overflow-wrap: anywhere; }
+:root body.workspace-ready :is(#panel-dock, #editor-library) .device-catalog-item { padding: 8px; min-height: 88px; }
+.workspace-ready :is(#panel-dock, #editor-library) .catalog-control-points { border-inline: 0; }
+
+/* Existing editor navigation is already continuous; share the palette. */
+.workspace-ready.edit-mode { --editor-menu-line: var(--list-line); --editor-menu-border: var(--list-border); }
+.workspace-ready.edit-mode :is(#editor-transfer-items, .editor-more-items) { gap: 0; padding: 0; }
+.workspace-ready.edit-mode :is(#editor-transfer-items, .editor-more-items) > button { border-bottom: 1px solid var(--list-line); }
+.workspace-ready.edit-mode :is(#editor-transfer-items, .editor-more-items) > button:last-child { border-bottom: 0; }
+
+/* Native pickers stay native, with the same continuous rows where supported. */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  :root select::picker(select) { padding: 0; border-radius: 2px; border-color: var(--list-border); }
+  :root select option { border-radius: 0; border-bottom: 1px solid var(--list-line); background: var(--list-surface); font-size: 14px; }
+  :root select option:last-child { border-bottom: 0; }
+  :root select option:checked { background: var(--list-selected); color: var(--accent); box-shadow: inset 3px 0 var(--accent); font-weight: 400; }
+  :root select option:where(:hover, :focus):not(:disabled) { background: var(--list-hover); }
+  :root select option:checked:where(:hover, :focus) { background: var(--list-selected); }
+}
+@media (forced-colors: active) {
+  :root { --list-line: ButtonBorder; --list-border: ButtonBorder; --list-text: CanvasText; --list-muted: CanvasText; }
+  :root body.workspace-ready .entity-picker-dialog .entity-picker-option[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "dddhome",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "test:ingress": "node scripts/test-ingress.mjs && node --test scripts/test-addon.mjs",
+    "release:check": "node scripts/check-release.mjs",
+    "test": "npm run test:logic && npm run test:devices && npm run test:editor && npm run test:floors && npm run test:draw && npm run test:layout && npm run test:ai && npm run test:security && npm run test:structure",
+    "test:logic": "node --test scripts/test-home-logic.mjs scripts/test-label-motion.mjs scripts/test-marker-clusters.mjs scripts/test-device-capabilities.mjs scripts/test-light-color.mjs scripts/test-light-balance.mjs scripts/test-view-session.mjs scripts/test-touch-controls.mjs scripts/test-panel-visibility.mjs scripts/test-mobile-a11y.mjs",
+    "test:devices": "node --test scripts/test-device-organization.mjs scripts/test-device-organization-history.mjs scripts/test-collection-members.mjs scripts/test-collection-layout.mjs scripts/test-ha-bind.mjs",
+    "test:editor": "node --test scripts/test-transform-style.mjs scripts/test-anchored-transform.mjs scripts/test-furniture-placement-preview.mjs scripts/test-editor-layers.mjs scripts/test-xform-snap.mjs scripts/test-undo-history.mjs scripts/test-editor-history.mjs",
+    "test:floors": "node --test scripts/test-floor-store.mjs scripts/test-floor-display-order.mjs scripts/test-floor-height.mjs scripts/test-floor-scene-tags.mjs scripts/test-floor-transaction.mjs",
+    "test:draw": "node --test scripts/test-draw-geom.mjs scripts/test-floor-outline.mjs scripts/test-area-recognition.mjs",
+    "test:layout": "node --test scripts/test-layout-storage.mjs scripts/test-sqlite-api.mjs scripts/test-demo-home.mjs",
+    "test:ai": "node --test scripts/test-ai-floor-plan.mjs scripts/test-ai-furniture.mjs scripts/test-ai-repair.mjs scripts/test-ai-wall-profile.mjs scripts/test-ai-plan-alignment.mjs scripts/test-ai-plan-canvas.mjs scripts/test-ai-storage.mjs scripts/test-ai-quality.mjs scripts/test-ai-service.mjs",
+    "test:security": "node --test scripts/test-server-security.mjs",
+    "test:structure": "node scripts/check-structure.mjs",
+    "probe": "node scripts/probe-entry.mjs",
+    "start": "node server.mjs",
+    "test:e2e": "node scripts/test-browser-e2e.mjs",
+    "test:workflows": "node --test scripts/test-workflows.mjs",
+    "test:demo": "node --test scripts/test-demo-home.mjs scripts/test-demo-home-ui.mjs",
+    "test:home": "node --test --test-concurrency=1 scripts/test-home-journeys.mjs scripts/test-server-security.mjs",
+    "test:cards": "node --test --test-concurrency=1 scripts/test-device-cards.mjs scripts/test-light-card.mjs scripts/test-room-deck.mjs",
+    "test:ai:e2e": "node scripts/test-ai-image.mjs && node scripts/test-ai-e2e.mjs",
+    "test:collections": "node scripts/test-collection-controls.mjs && node --test scripts/test-collection-deck.mjs",
+    "test:collection-editor": "node --test --test-concurrency=1 scripts/test-collection-members-ui.mjs scripts/test-collection-canvas.mjs scripts/test-collection-position.mjs scripts/test-collection-locate.mjs",
+    "ai:fixtures": "node scripts/ai-quality.mjs",
+    "ai:evaluate": "node scripts/ai-quality.mjs --evaluate"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.4.299",
+    "three": "0.170.0",
+    "ws": "8.23.4"
+  }
+}

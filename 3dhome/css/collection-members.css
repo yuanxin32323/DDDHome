@@ -1,0 +1,113 @@
+/* Same inspector and canvas for creation and member editing. */
+body.collection-picking #panel-dock > :not(#collection-member-editor),
+body.collection-picking #plan-tool-stack,
+body.collection-picking #selection-actions,
+body.collection-picking #editor-mini-preview,
+body.collection-picking:not(.view-plan) #collection-box,
+#collection-member-editor [hidden] { display: none !important; }
+/* Avoid a second, unrelated Done / Save target while a draft is open. */
+body.collection-picking #editor-topbar #editor-right-actions > *,
+body.collection-picking #editor-topbar #editor-history { display: none !important; }
+body.collection-picking #editor-right-actions::after {
+  content: '正在编辑合集'; color: var(--accent); font-size: 13px; padding: 0 7px;
+}
+#panel-dock :is(#collection-roster, #collection-member-editor) button,
+#collection-pick-bar button {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 12px; border-radius: 8px; border: 0;
+  background: transparent; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer; white-space: nowrap;
+}
+#panel-dock :is(#collection-roster, #collection-member-editor) button:hover:not(:disabled),
+#collection-pick-bar button:not([aria-pressed=true]):hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
+#collection-member-editor button:disabled, #collection-pick-bar button:disabled { opacity: .48; cursor: default; }
+#collection-roster { margin: 4px 0 12px; }
+.collection-roster-heading, #collection-member-editor > header, #collection-member-editor .member-batch {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+}
+.collection-roster-heading strong { color: var(--text); font-size: 14px; }
+#panel-dock #collection-roster #collection-add { color: var(--accent); padding: 0 5px; }
+#collection-members { overflow-y: auto; max-height: min(31vh, 320px); margin: 3px 0 10px; }
+.collection-member { display: flex; align-items: center; border-top: 1px solid var(--border); }
+#panel-dock #collection-roster [data-locate],
+#collection-member-editor .member-info {
+  display: flex; flex: 1; align-items: center; justify-content: flex-start; min-width: 0;
+  padding: 9px 3px; gap: 10px; text-align: left;
+}
+#panel-dock #collection-roster [data-remove] { width: 44px; font-size: 21px; }
+#collection-roster [data-locate]::after { content: '定位'; color: var(--accent); font-size: 12px; }
+#panel-dock #collection-roster [data-remove]:hover { color: var(--ui-danger); }
+#collection-roster svg, #collection-member-editor .member-info svg {
+  width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+#collection-roster svg { color: var(--accent); }
+#panel-dock :is(#collection-roster, #collection-member-editor) .member-text {
+  display: grid; gap: 3px; min-width: 0; flex: 1; line-height: 1.4;
+}
+#panel-dock .member-text > * { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+#panel-dock .member-text b { font-size: 13px; color: var(--text); font-weight: 550; }
+#panel-dock .member-text small { font-size: 11px; color: var(--muted); }
+#panel-dock #collection-roster #collection-edit-members,
+#panel-dock #collection-member-editor button[aria-pressed=true], #collection-pick-bar button[aria-pressed=true] {
+  background: var(--ui-accent-soft); color: var(--accent);
+}
+#panel-dock #collection-roster #collection-edit-members { width: 100%; border: 1px solid var(--ui-accent-line); }
+
+#panel-dock #collection-member-editor {
+  display: flex; flex-direction: column; height: 100%; width: 100%; min-height: 0;
+  background: var(--surface); color: var(--text); font-size: 13px; overflow-y: auto;
+}
+#collection-member-editor > header { min-height: 56px; padding: 0 10px 0 18px; border-bottom: 1px solid var(--border); }
+#collection-member-editor h2 { font-size: 16px; margin: 0; }
+#panel-dock #collection-member-editor [data-close] { font-size: 22px; min-width: 44px; }
+#collection-member-editor .member-filters { padding: 14px 16px 6px; display: grid; gap: 10px; }
+#collection-member-editor .member-filter-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#collection-member-editor .member-filters label { display: grid; gap: 5px; font-size: 12px; color: var(--muted); min-width: 0; }
+#panel-dock #collection-member-editor :is(input:not([type=checkbox]),select) {
+  width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; font-size: 13px;
+  border: 1px solid var(--ui-line); border-radius: 8px; background-color: var(--bg); color: var(--text);
+}
+#collection-member-editor .member-batch { padding: 0 12px 6px; }
+#panel-dock #collection-member-editor .member-batch button { padding: 0 9px; font-size: 12px; }
+#collection-member-editor .member-choices {
+  flex: 1; min-height: 118px; overflow-y: auto; padding: 0 12px;
+  border-block: 1px solid var(--border); overscroll-behavior: contain;
+}
+#panel-dock #collection-member-editor label.device-label-setting {
+  display: flex; align-items: center; gap: 8px; padding: 0 9px; border-bottom: 1px solid var(--border);
+  min-height: 56px; margin: 0; color: var(--muted); cursor: pointer;
+}
+#panel-dock #collection-member-editor .member-choices label:hover { background: var(--surface-2); }
+#panel-dock #collection-member-editor .member-choices label:has(:checked) {
+  color: var(--accent); background: var(--ui-accent-soft);
+}
+#panel-dock #collection-member-editor .member-text small {
+  white-space: normal; overflow-wrap: anywhere; line-height: 1.5;
+}
+#panel-dock #collection-member-editor input[type=checkbox] {
+  width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--accent); cursor: pointer;
+}
+#collection-member-editor footer { padding: 12px 16px 16px; }
+#collection-member-editor footer > div { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+#collection-member-editor p { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+#collection-member-editor .member-choices p { padding: 25px 8px; text-align: center; }
+#collection-member-editor #collection-impact { max-height: 12vh; overflow-y: auto; overflow-wrap: anywhere; white-space: pre-line; }
+#collection-member-editor #collection-impact.warning { color: #f4c78b; }
+#panel-dock #collection-member-editor #collection-member-cancel { border: 1px solid var(--ui-line); }
+#panel-dock #collection-member-editor #collection-member-apply, #collection-pick-bar [data-apply] {
+  background: var(--accent); color: var(--ui-ink); font-weight: 650;
+}
+#collection-pick-bar {
+  position: fixed; transform: translate(-50%, -100%); z-index: 42; display: flex;
+  align-items: center; gap: 4px; padding: 6px; border: 1px solid var(--ui-line-strong); border-radius: 12px;
+  background: var(--surface); color: var(--text); box-shadow: 0 8px 30px #0005;
+}
+#collection-pick-bar > span { display: grid; gap: 3px; padding: 0 8px; min-width: 74px; max-width: 170px; }
+#collection-pick-bar b { font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#collection-pick-bar small { color: var(--accent); font-size: 12px; }
+#collection-pick-bar button { min-width: 48px; }
+@media (max-width: 960px) {
+  #collection-pick-bar button { padding-inline: 7px; }
+  #collection-pick-bar > span { max-width: 92px; }
+}

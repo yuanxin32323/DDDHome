@@ -1,0 +1,95 @@
+/* The deck stays mounted so its geometry, scroll position and 3D framing
+   survive the temporary swap to the selected device. */
+.stage:has(> #device-card-dialog[open]) :is(.ui-stage-heading, #room-deck),
+body:has(#device-card-dialog[open]) #hint {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#device-card-dialog {
+  --card-top: var(--preview-top);
+  --card-edge: var(--preview-edge);
+  --card-bottom: calc(var(--dock-bottom) + 72px);
+  position: fixed;
+  inset: calc(var(--viewport-top, 0px) + var(--card-top)) auto auto var(--card-edge);
+  z-index: 15;
+  margin: 0;
+  padding: 0;
+  width: var(--room-deck-width);
+  height: auto;
+  max-width: calc(100vw - 2 * var(--card-edge));
+  max-height: calc(var(--visual-viewport-height, 100dvh) - var(--card-top) - var(--card-bottom));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+}
+
+#device-card-dialog #panel-dock.device-card-open,
+#device-card-dialog #panel-dock > :is(#control-panel, #collection-control-panel, #furniture-control-panel) {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-direction: column;
+  align-self: auto;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: inherit;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow: hidden;
+  transition: none;
+}
+#device-card-dialog #panel-dock :is(.panel-size-toggle, .panel-sheet-toggle) { display: none; }
+#device-card-dialog #panel-dock .panel-header { flex: none; }
+#device-card-dialog #panel-dock .panel-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #device-card-dialog[open] #panel-dock > .panel { animation: device-card-enter .25s cubic-bezier(.2,.7,.3,1); }
+  @keyframes device-card-enter {
+    from { transform: translateX(-100%); opacity: 0; }
+  }
+}
+
+/* Leave the floor switcher, view buttons and bottom tabs operable. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .stage:has(> #device-card-dialog[open]) #floor-rail {
+    max-width: calc(100cqi - 2 * (var(--room-deck-width) + 12px));
+  }
+}
+@media (min-width: 768px) and (max-height: 480px) {
+  #device-card-dialog {
+    --card-top: max(8px, env(safe-area-inset-top));
+    --card-bottom: calc(var(--dock-bottom) + 58px);
+  }
+}
+@media (max-width: 767px) {
+  .stage:has(> #device-card-dialog[open]) .ui-stage-heading { height: 44px; }
+  #device-card-dialog { --card-top: calc(var(--preview-top) + 56px); }
+}
+@media (max-width: 632px) {
+  #device-card-dialog { --card-top: calc(var(--preview-top) + 104px); }
+}
+@media (max-width: 520px) {
+  #device-card-dialog {
+    --card-edge: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
+    width: calc(100vw - 2 * var(--card-edge));
+  }
+  .stage:has(> #device-card-dialog[open]) #labels,
+  .stage:has(> #device-card-dialog[open]) #labels * { visibility: hidden !important; }
+}

@@ -1,0 +1,33 @@
+/* Plan captions select their owner. The model or marker remains the drag handle. */
+#plan-device-names { position: absolute; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; }
+#plan-device-names[hidden], #plan-device-names .plan-device-name[hidden] { display: none !important; }
+#plan-device-names .plan-device-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 112px;
+  height: 24px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 3px;
+  background: #13213aea;
+  color: #e5e9ec;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+  margin: 0;
+  min-height: 0;
+  user-select: none;
+}
+#plan-device-names .plan-device-name:disabled { pointer-events: none; opacity: 1; }
+#plan-device-names .plan-device-name:enabled:is(:hover, :focus-visible) { outline: 1px solid var(--accent); }
+#plan-device-names .plan-device-name.selected { background: #3c2e27f2; color: var(--accent); }

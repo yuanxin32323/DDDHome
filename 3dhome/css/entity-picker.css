@@ -1,0 +1,41 @@
+.entity-picker-trigger { width: 100%; min-height: 44px; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+select[hidden] { display: none !important; }
+.entity-picker-dialog { box-sizing: border-box; position: fixed; inset: 12px 0 auto; margin: 0 auto; width: min(580px, calc(100vw - 24px)); height: min(660px, var(--picker-height, 85dvh)); max-height: var(--picker-height, 85dvh); max-width: none; padding: 16px; border: 1px solid #50565c; border-radius: 18px; background: #2b2f33; color: #eceeef; box-shadow: 0 20px 80px #0008; }
+.entity-picker-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
+.entity-picker-dialog::backdrop { background: #11182766; }
+.entity-picker-dialog header, .entity-picker-dialog footer { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.entity-picker-dialog h2 { flex: 1; font-size: 18px; margin: 0; }
+.entity-picker-dialog button, .entity-picker-dialog input { box-sizing: border-box; min-height: 44px; border: 1px solid #596068; border-radius: 10px; padding: 9px 12px; color: inherit; background: #383c40; font: inherit; }
+.entity-picker-dialog button { min-width: 44px; cursor: pointer; }
+.entity-picker-dialog button:disabled { opacity: .45; cursor: default; }
+.entity-picker-dialog button:focus-visible, .entity-picker-dialog input:focus-visible { outline: 3px solid #ffe74a; outline-offset: 1px; }
+.entity-picker-dialog p { margin: 0; font-size: 13px; overflow-wrap: anywhere; flex-shrink: 0; }
+.entity-picker-current { max-height: 48px; overflow: auto; }
+.entity-picker-binding { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 20px; }
+.entity-picker-pending { display: flex; align-items: center; line-height: 20px; white-space: nowrap; color: #ffe74a; }
+.entity-picker-pending[hidden], .entity-picker-dialog [data-action="clear-candidate"][hidden] { display: none; }
+.entity-picker-pending-label, .entity-picker-pending-id { flex: 0 0 auto; }
+.entity-picker-pending-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.entity-picker-pending.is-invalid { color: #ffbd8a; }
+.entity-picker-dialog [data-action="clear-candidate"] { flex: 0 0 auto; min-width: 44px; min-height: 44px; font-size: 13px; }
+.entity-picker-search { width: 100%; flex-shrink: 0; font-size: 16px !important; }
+.entity-picker-results { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; overflow: hidden; }
+.entity-picker-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; }
+.entity-picker-option { flex-shrink: 0; text-align: left; }
+.entity-picker-option strong, .entity-picker-option span { display: block; overflow-wrap: anywhere; }
+.entity-picker-option span { margin-top: 4px; font-size: 12px; color: #b8bdc3; }
+.entity-picker-option[aria-selected="true"] { border-color: #ffe74a; background: #484636; box-shadow: inset 3px 0 #ffe74a; }
+.entity-picker-dialog footer { justify-content: flex-end; }
+.entity-picker-dialog [data-action="confirm"], .entity-picker-dialog [data-action="share"] { background: #ffe74a; color: #24282c; border-color: #ffe74a; }
+.entity-picker-dialog footer [hidden] { display: none; }
+.entity-picker-dialog .entity-picker-conflict { max-height: 5.5em; overflow-y: auto; line-height: 1.6; color: #e3e7eb; }
+.entity-picker-dialog [data-action="transfer"] { color: #ffbd8a; }
+@media (max-height: 420px) { .entity-picker-dialog { padding: 10px; gap: 6px; } .entity-picker-dialog header h2 { font-size: 15px; } }
+.entity-picker-dialog.entity-picker-compact[open] { padding: 8px; gap: 4px; }
+.entity-picker-compact header h2 { font-size: 15px; }
+.entity-picker-compact .entity-picker-current { display: flex; align-items: center; gap: 8px; max-height: 20px; overflow: hidden; }
+.entity-picker-compact .entity-picker-current.has-pending .entity-picker-binding { flex: 0 1 auto; min-width: 0; max-width: 40%; }
+.entity-picker-compact .entity-picker-pending { flex: 1; min-width: 0; overflow: hidden; }
+.entity-picker-compact .entity-picker-results { display: block; overflow-y: auto; overscroll-behavior: contain; }
+.entity-picker-compact .entity-picker-status { margin-bottom: 6px; }
+.entity-picker-compact .entity-picker-list { overflow: visible; }

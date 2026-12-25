@@ -1,0 +1,27 @@
+services:
+  3dhome:
+    build: .
+    restart: unless-stopped
+    user: node
+    init: true
+    environment:
+      APP_PASSWORD: "${APP_PASSWORD:?Set APP_PASSWORD in .env before starting DDDHome}"
+    ports:
+      - "127.0.0.1:28256:28256"
+    volumes:
+      - 3dhome-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          const auth = Buffer.from('3dhome:' + process.env.APP_PASSWORD).toString('base64');
+          fetch('http://127.0.0.1:28256/api/health', { headers: { Authorization: 'Basic ' + auth } })
+          .then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+volumes:
+  3dhome-data:

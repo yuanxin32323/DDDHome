@@ -1,0 +1,43 @@
+/* Square glass controls share the scene tag palette. No continuous animation. */
+.gizmo-bubble {
+  gap: 3px;
+  padding: 5px;
+  border-radius: 6px;
+  border-color: rgba(255, 255, 255, .22);
+  background: linear-gradient(135deg, rgba(105, 111, 118, .5), rgba(35, 39, 43, .84));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 5px 18px rgba(0, 0, 0, .2);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.gizmo-bubble::after { display: none; }
+.gizmo-bubble-btn {
+  min-height: 34px;
+  justify-content: center;
+  padding: 6px 9px;
+  border-radius: 4px;
+  color: #d3d7db;
+}
+.gizmo-bubble-btn.active { color: #f5c518; background: rgba(245, 197, 24, .1); border-color: rgba(245, 197, 24, .3); }
+.gizmo-bubble-btn:focus-visible { outline: 2px solid #e5e8eb; outline-offset: -2px; }
+.transform-axis-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 7; }
+.transform-axis-labels[hidden], .transform-axis-labels span[hidden] { display: none; }
+.transform-axis-labels span {
+  position: absolute; top: 0; left: 0;
+  display: grid; place-items: center; width: 21px; height: 21px;
+  border: 1px solid rgba(255, 255, 255, .24); border-radius: 3px;
+  background: rgba(43, 48, 53, .85); color: #e5e8eb;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+  font: 600 11px/1 ui-monospace, Consolas, monospace;
+}
+.transform-axis-labels span.active { color: #f5c518; border-color: rgba(245, 197, 24, .6); }
+#edit-panel .field input[type="number"] {
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .07), rgba(23, 27, 31, .4));
+  border-color: rgba(255, 255, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#edit-panel .field input[type="number"]:focus { border-color: #f5c518; }
+@media (pointer: coarse) { .gizmo-bubble-btn { min-height: 44px; min-width: 40px; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .gizmo-bubble { background: #363b40; } }

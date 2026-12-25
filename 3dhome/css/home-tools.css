@@ -1,0 +1,60 @@
+.family-mode #btn-edit-toggle { display: none !important; }
+#editor-device-filter {width:100%;min-height:40px;padding:6px 10px;color:inherit;background:var(--surface-2);border:1px solid var(--ui-line);border-radius:8px;font:inherit;color-scheme:dark}
+#editor-layers-toggle.filtered {color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--accent)}
+#device-candidates .home-scroll button {display:block;width:100%;text-align:left;margin:6px 0}
+#guide-start:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+#guide-start button {font:inherit;font-size:14px;min-height:46px;border-radius:8px;color:var(--text);background:var(--surface-2);border:1px solid var(--ui-line);cursor:pointer}
+#guide-start button:is(:hover,:focus-visible) {border-color:var(--accent);color:var(--accent)}
+#guide-overlay {width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;color:var(--text)}
+#guide-overlay::backdrop {background:transparent}
+#guide-overlay .guide-card {max-height:92dvh;overflow:auto}
+.proposal-ui #ui-stage-eyebrow { pointer-events: auto; }
+.proposal-ui #ui-device-count { pointer-events: auto; cursor: pointer; }
+
+#room-deck h2[role=button] {cursor:pointer;pointer-events:auto}
+#room-deck h2[role=button]:hover {color:#8be1c6}
+#room-deck h2[role=button]:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+#room-power {width:min(320px,92vw)}
+#room-power h2 {overflow-wrap:anywhere}
+#room-power footer button {flex:1;min-height:46px}
+#room-power footer button:first-child:not(:disabled) {color:var(--accent);border-color:var(--accent)}
+dialog.home-dialog {
+  color-scheme: dark; color: #edf5f5; background: #172029; border:1px solid #39454f;
+  padding:18px; border-radius:16px; width:min(460px,94vw); margin:auto;
+  max-height:90dvh; box-sizing:border-box; box-shadow:0 22px 100px #0007;
+}
+.home-dialog[open] {display:flex;flex-direction:column;gap:12px}
+.home-dialog::backdrop {background:#04090eb0;backdrop-filter:blur(4px)}
+.home-dialog :is(header,footer,.hub-filters,.hub-room,.hub-row,.hub-device) {display:flex;gap:8px;align-items:center}
+.home-dialog :is(h2,h3,p) {margin:0;flex:1}
+.home-dialog h2 {font-size:18px}
+.home-dialog h3 {font-size:14px}
+.home-dialog .hub-room {margin:14px 0 6px;color:#9ce8d3;overflow-wrap:anywhere}
+.home-dialog :is(button,select) {
+  border:1px solid #ffffff1a; color:inherit; padding:8px 11px; border-radius:8px;
+  min-height:42px; font:inherit; font-size:13px; background:#23303b; cursor:pointer;
+}
+.home-dialog :is(button:hover,button:focus-visible) {background:#284842;color:#a5f8df}
+.home-dialog button:disabled {opacity:.48;cursor:default}
+.home-dialog header button {width:42px;font-size:20px}
+#hub-meter header button {width:auto;font-size:14px}
+#home-hub .hub-row {min-height:44px;overflow-wrap:anywhere}
+.home-dialog .hub-filters select {flex:1}
+.home-dialog .home-scroll {overflow:auto;overscroll-behavior:contain;min-height:0;padding-right:4px}
+.home-dialog .hub-scene {margin:3px; border-color:#65cead66;color:#8df1d0}
+.home-dialog .hub-scene:hover:not(:focus-visible) { background:#23303b; color:#8df1d0 }
+.home-dialog .hub-row {border-bottom:1px solid #ffffff10}
+.home-dialog .hub-device {background:none; border:0; text-align:left; padding:11px 4px; flex:1;min-width:0;overflow-wrap:anywhere}
+.home-dialog .hub-device span {flex:1}
+.home-dialog .hub-device b {font-size:13px;color:#a7dbd1;max-width:50%}
+.home-dialog small,.home-dialog p {display:block;font-size:12px;line-height:1.7;color:#b0bdc9}
+.home-dialog p:empty {display:none}
+.home-dialog footer {flex-wrap:wrap}
+#layout-versions .hub-row {padding:12px 0}
+#layout-versions p {min-width:0;overflow-wrap:anywhere}
+#underlay-content details label {display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}
+#underlay-content details input {width:100px}
+#underlay-content details select {width:100%;max-width:210px}
+#underlay-content details summary {cursor:pointer;color:var(--accent)}
+
+#editor-topbar .editor-more-items {max-height:calc(100dvh - 110px);overflow-y:auto}

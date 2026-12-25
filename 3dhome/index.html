@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>DDDHome</title>
+  <link rel="stylesheet" href="css/loading.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23141a1f'/%3E%3Cpath d='M8 2l5 3v6l-5 3-5-3V5zM3 5l5 3 5-3M8 8v6' fill='none' stroke='%238de8c3'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css?v=p0b" />
+  <link rel="stylesheet" href="css/workspace.css?v=workspace1" />
+  <link rel="stylesheet" href="css/device-list.css" />
+  <link rel="stylesheet" href="css/labels.css" />
+  <link rel="stylesheet" href="css/furniture-controls.css" />
+  <link rel="stylesheet" href="css/reference-theme.css" />
+  <link rel="stylesheet" href="css/collection-panel.css" />
+  <link rel="stylesheet" href="css/device-drag.css" />
+  <link rel="stylesheet" href="css/editor-menu.css" />
+  <link rel="stylesheet" href="css/floor-scene-tags.css" />
+  <link rel="stylesheet" href="css/transform-style.css" />
+  <link rel="stylesheet" href="css/ui-polish.css" />
+  <link rel="stylesheet" href="css/floor-height.css" />
+  <link rel="stylesheet" href="css/touch-editor.css" />
+  <link rel="stylesheet" href="css/entity-picker.css" />
+  <link rel="stylesheet" href="css/editor-workspace.css" />
+    <link rel="stylesheet" href="css/editor-workbench.css" />
+    <link rel="stylesheet" href="css/ai-modeling.css" />
+    <link rel="stylesheet" href="css/device-presentation.css" />
+  <link rel="stylesheet" href="css/plan-device-layout.css" />
+  <link rel="stylesheet" href="css/control-theme.css" />
+  <link rel="stylesheet" href="css/list-theme.css" />
+  <link rel="stylesheet" href="css/ui-proposal-theme.css" />
+  <link rel="stylesheet" href="css/spatial-view.css" />
+  <link rel="stylesheet" href="css/preview-palette.css" />
+  <link rel="stylesheet" href="css/editor-floor-devices.css" />
+  <link rel="stylesheet" href="css/device-cards.css" />
+  <link rel="stylesheet" href="css/light-card.css" />
+  <link rel="stylesheet" href="css/device-card-host.css" />
+  <link rel="stylesheet" href="css/freeze-layers.css" />
+  <link rel="stylesheet" href="css/room-deck.css" />
+  <link rel="stylesheet" href="css/areas.css" />
+  <link rel="stylesheet" href="css/plan-underlay.css" />
+  <link rel="stylesheet" href="css/label-style.css" />
+  <link rel="stylesheet" href="css/label-faces.css" />
+  <link rel="stylesheet" href="css/catalog-groups.css" />
+  <link rel="stylesheet" href="css/editor-navigation.css" />
+  <link rel="stylesheet" href="css/home-tools.css" />
+  <link rel="stylesheet" href="css/collection-members.css" />
+  <link rel="stylesheet" href="css/collection-canvas.css" />
+  <link rel="stylesheet" href="css/collection-position.css" />
+</head>
+<body class="app-loading proposal-ui">
+  <div id="boot-loader" role="progressbar" aria-label="正在加载户型" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="boot-progress">
+      <div class="boot-progress-track"><div id="boot-progress-fill"></div></div>
+      <div id="boot-progress-value">0%</div>
+      <p id="boot-progress-message" role="status">正在加载</p>
+      <button id="boot-retry" type="button" hidden>重新加载</button>
+    </div>
+  </div>
+  <script src="js/loading.js"></script>
+  <div class="app-window">
+    <header class="title-bar edit-only">
+      <div class="ui-brand">
+        <span class="ui-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16 3.5 27 9.6v12.8L16 28.5 5 22.4V9.6z"/><path d="M5 9.6 16 15.7l11-6.1M16 15.7v12.8" opacity=".62"/><path d="M16 15.7 5 9.6v12.8l11 6.1z" fill="currentColor" opacity=".12"/></svg></span>
+        <span class="ui-brand-copy"><span class="app-title">DDDHome</span></span>
+      </div>
+      <span class="autosave-indicator" id="autosave-indicator"></span>
+      <div class="title-bar-right">
+        <span class="live-pill preview-only" id="live-pill" title="演示状态">
+          <span class="live-dot"></span>
+          <span>本地模拟</span>
+        </span>
+        <span class="ha-status" id="ha-status-bar" title="Home Assistant">
+          <span class="ha-dot disconnected" id="ha-status-dot"></span>
+          <span id="ha-status-text">未连接</span>
+        </span>
+      </div>
+    </header>
+
+    <div class="chrome">
+      <div class="stage">
+        <div class="ui-stage-head">
+          <div class="ui-stage-heading"><span class="ui-eyebrow" id="ui-stage-eyebrow">空间总览</span><h1 id="ui-stage-title">我的家</h1><p id="ui-stage-subtitle"></p></div>
+          <div class="ui-stage-actions" id="ui-stage-actions">
+            <button type="button" class="ui-summary-chip" id="ui-device-count" title="查看设备状态" aria-haspopup="dialog"></button>
+            <div id="scene-tag-controls" role="group" aria-label="设备标注" hidden>
+              <button type="button" id="scene-tags-toggle" aria-pressed="true" aria-controls="labels" aria-label="标注" title="显示或隐藏标注">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18S4 12 4 8a6 6 0 1 1 12 0c0 4-6 10-6 10Z"/><circle cx="10" cy="8" r="2"/></svg>标注
+              </button>
+              <button type="button" id="label-style-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="label-style-menu" aria-label="标注样式">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div id="label-style-menu" class="thin-scroll" role="menu" aria-label="标注样式" hidden></div>
+            </div>
+            <div class="view-switcher" id="view-switcher" role="group" aria-label="视图模式">
+              <button type="button" class="view-btn" data-view="plan" id="btn-view-plan"><svg class="editor-view-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h10M3 4v16h17v-7M20.5 6.5l-9 9-4.5 1 1-4.5 9-9a1.4 1.4 0 0 1 2 0l1.5 1.5a1.4 1.4 0 0 1 0 2ZM15 5l3.5 3.5"/></svg>平面</button>
+              <button type="button" class="view-btn active" data-view="3d" id="btn-view-3d"><svg class="editor-view-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>3D</button>
+            </div>
+          </div>
+        </div>
+        <aside id="room-deck" class="thin-scroll" aria-label="本层区域设备" hidden></aside>
+        <aside id="scene-deck" aria-labelledby="scene-deck-title" hidden>
+          <header>
+            <h2 id="scene-deck-title">场景</h2>
+            <button type="button" id="scene-deck-close" aria-label="收起场景栏" title="收起场景栏">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 5 5 5-5 5m6-10 5 5-5 5"/></svg>
+            </button>
+          </header>
+          <div class="scene-deck-list thin-scroll"></div>
+        </aside>
+        <dialog id="room-deck-dialog" aria-labelledby="room-deck-title" aria-describedby="room-deck-summary">
+          <header>
+            <div>
+              <h2 id="room-deck-title">设备栏</h2>
+              <p id="room-deck-summary"></p>
+            </div>
+            <button type="button" class="btn" id="room-deck-status" aria-haspopup="dialog">设备状态</button>
+            <button type="button" id="room-deck-close" aria-label="关闭设备栏" autofocus>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </header>
+        </dialog>
+        <aside class="floor-rail" id="floor-rail" aria-label="楼层选择">
+          <div class="floor-switcher floor-selector thin-scroll" id="floor-switcher">
+            <!-- filled by JS -->
+          </div>
+          <button type="button" class="floor-btn floor-button floor-add-btn edit-only" id="btn-new-floor" title="新建楼层（从零画户型）" aria-label="新建楼层">
+            <span class="text">＋ 新建楼层</span>
+          </button>
+        </aside>
+
+        <aside class="edit-toolbar hidden" id="edit-toolbar">
+          <button type="button" class="tool-btn" id="btn-layout-export" title="导出全部楼层布局（JSON）">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+            </svg>
+            <span>导出布局</span>
+          </button>
+          <div class="edit-toolbar-scroll thin-scroll">
+            <div class="tool-group" data-group="draw">
+              <div class="tool-group-title"><span>户型绘制</span><span class="collapse-arrow">▼</span></div>
+              <div class="tool-group-items">
+                <button class="tool-btn active" data-tool="select" title="选择 / 移动 (V)">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 4l7 16 2-6 6-2z"/>
+                  </svg>
+                  <span>选择</span>
+                </button>
+                <button class="tool-btn" data-tool="wall" title="画墙：按住拖绘，或点击加点完成或闭合">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 20V10l8-6 8 6v10"/>
+                    <path d="M4 10h16"/>
+                  </svg>
+                  <span>画墙</span>
+                </button>
+                <button class="tool-btn" data-tool="rect" title="矩形围墙：拖出范围或点击两个对角点">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M9 4h11v10M15 20H4V10"/><rect x="2" y="2" width="5" height="5"/><rect x="17" y="17" width="5" height="5"/>
+                  </svg>
+                  <span>矩形围墙</span>
+                </button>
+                <button class="tool-btn" data-tool="furniture" title="添加家具">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 10h16v8H4zM6 10V7a2 2 0 012-2h8a2 2 0 012 2v3"/>
+                  </svg>
+                  <span>家具</span>
+                </button>
+                <button class="tool-btn" data-tool="device" title="放置设备标签">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <span>设备</span>
+                </button>
+                <button class="tool-btn" data-tool="door" title="门：点击墙体，自动吸附">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="5" y="3" width="14" height="18" rx="1"/>
+                    <path d="M5 3h14M12 3v18"/>
+                    <circle cx="15" cy="12" r="1" fill="currentColor"/>
+                  </svg>
+                  <span>门</span>
+                </button>
+                <button class="tool-btn" data-tool="window" title="窗：点击墙体，自动吸附">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="5" width="16" height="14" rx="1"/>
+                    <path d="M12 5v14M4 12h16"/>
+                  </svg>
+                  <span>窗户</span>
+                </button>
+                <button class="tool-btn" data-tool="zone" title="区域：点击地面勾画边界，闭合后命名">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 8l8-4 8 4v8l-8 4-8-4z"/>
+                    <path d="M12 4v16"/>
+                  </svg>
+                  <span>区域</span>
+                </button>
+              </div>
+            </div>
+            <div class="tool-group" data-group="placement">
+              <div class="tool-group-title"><span>实体放置</span><span class="collapse-arrow">▼</span></div>
+              <div class="tool-group-items" id="entity-placement-tools"></div>
+            </div>
+            <div class="tool-sep"></div>
+            <div class="tool-group" data-group="actions">
+              <div class="tool-group-title"><span>操作</span><span class="collapse-arrow">▼</span></div>
+              <div class="tool-group-items">
+                <button type="button" class="tool-btn" id="btn-undo" title="撤销 (Ctrl+Z)">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M9 14L4 9l5-5"/>
+                    <path d="M4 9h10a5 5 0 010 10h-2"/>
+                  </svg>
+                  <span>撤销</span>
+                </button>
+                <button type="button" class="tool-btn" id="btn-redo" title="重做 (Ctrl+Y)">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M15 14l5-5-5-5"/>
+                    <path d="M20 9H10a5 5 0 000 10h2"/>
+                  </svg>
+                  <span>重做</span>
+                </button>
+                <button class="tool-btn danger" id="btn-delete" title="删除 (Del)">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+                  </svg>
+                  <span>删除</span>
+                </button>
+                <button class="tool-btn" id="btn-duplicate" title="复制 (Ctrl+D)">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="8" y="8" width="12" height="12" rx="1"/>
+                    <path d="M4 16V4h12"/>
+                  </svg>
+                  <span>复制</span>
+                </button>
+                <button type="button" class="tool-btn" id="btn-fit-view" title="聚焦户型">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M3 9V5a2 2 0 012-2h4M21 9V5a2 2 0 00-2-2h-4M3 15v4a2 2 0 002 2h4M21 15v4a2 2 0 01-2 2h-4"/>
+                  </svg>
+                  <span>聚焦</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="edit-toolbar-footer">
+            <div id="editor-bottom-actions">
+              <button type="button" class="icon-btn ha-config-btn" id="btn-settings" title="配置 Home Assistant" aria-label="HomeAssistant">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+                </svg>
+                <span class="ha-config-label">HA 设置</span>
+              </button>
+            </div>
+            <button class="tool-btn tool-btn-save" id="btn-save" title="保存布局 (Ctrl+S)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+                <path d="M17 21v-8H7v8M7 3v5h8"/>
+              </svg>
+              <span>保存</span>
+            </button>
+            <button class="tool-btn danger" id="btn-reset" title="重置默认布局">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M3 12a9 9 0 1018 0 9 9 0 00-18 0"/>
+                <path d="M3 12h4l-2-3M21 12h-4l2 3"/>
+              </svg>
+              <span>重置</span>
+            </button>
+          </div>
+        </aside>
+
+        <div id="canvas-wrap">
+          <canvas id="scene"></canvas>
+          <div id="plan-tool-stack">
+            <div id="drawing-actions" class="plan-toolbar hidden" role="toolbar" aria-label="绘制操作">
+              <span id="drawing-current"></span>
+              <span class="plan-tool-divider" aria-hidden="true"></span>
+              <button type="button" data-draw-action="snap" aria-pressed="true" aria-keyshortcuts="N">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v9a3 3 0 0 0 6 0V4h5v9a8 8 0 0 1-16 0ZM4 9h5m6 0h5"/></svg>吸附
+              </button>
+              <span class="plan-tool-divider" aria-hidden="true"></span>
+              <button type="button" data-draw-action="back" title="撤回上一点" aria-label="撤回上一点">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h12a6 6 0 0 1 6 6v2"/></svg>撤点
+              </button>
+              <button type="button" data-draw-action="close" title="连接起点，闭合轮廓">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V4H10"/><path stroke-dasharray="2 3" d="M4 10V4h6"/><circle cx="4" cy="4" r="2"/></svg>闭合
+              </button>
+              <button type="button" data-draw-action="finish" title="完成墙线，不连接起点" aria-label="完成墙线">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>完成
+              </button>
+              <button type="button" data-draw-action="cancel" title="取消本次绘制" aria-label="取消本次绘制">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>取消
+              </button>
+              <button type="button" data-draw-action="3d" title="返回 3D" aria-label="返回 3D">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5M12 12v10"/></svg>3D
+              </button>
+            </div>
+          </div>
+          <div id="floor-callouts" hidden>
+            <svg aria-hidden="true"></svg>
+            <nav aria-label="按楼层名称查看场景" class="thin-scroll"></nav>
+          </div>
+          <div id="labels"></div>
+          <div id="wall-preview" class="wall-preview hidden"></div>
+        </div>
+
+        <div class="hint" id="hint">拖拽旋转 · 滚轮缩放 · 点击设备</div>
+        <div class="edit-badge hidden" id="edit-badge">编辑模式</div>
+        <div class="floor-level-badge" id="floor-level-badge">1F</div>
+      </div>
+
+      <nav class="mode-tabs tab-selector" id="mode-tabs" aria-label="预览分类与操作">
+        <button type="button" class="mode-btn tab-item active" data-mode="lighting">
+          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 16c-.2-1.5-1-2.2-2-3.5a6.5 6.5 0 1 1 10 0c-1 1.3-1.8 2-2 3.5H9Zm.5 3h5m-3.5 2.5h2"/>
+          </svg>
+          <span class="tab-name">照明</span>
+        </button>
+        <button type="button" class="mode-btn tab-item" data-mode="devices">
+          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.6"/>
+            <rect x="14" y="3.5" width="6.5" height="6.5" rx="1.6"/>
+            <rect x="3.5" y="14" width="6.5" height="6.5" rx="1.6"/>
+            <rect x="14" y="14" width="6.5" height="6.5" rx="1.6"/>
+          </svg>
+          <span class="tab-name">设备</span>
+        </button>
+        <button type="button" class="mode-btn tab-item" data-mode="env">
+          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 8h8a2.7 2.7 0 1 0-2.7-2.9M2 12h16.5a3.1 3.1 0 1 0-3.1-3.2M5 16h8a2.7 2.7 0 1 1-2.7 2.9"/>
+          </svg>
+          <span class="tab-name">环境</span>
+        </button>
+        <button type="button" class="mode-btn tab-item" data-mode="security">
+          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6l8-3z"/>
+            <path d="M9.5 12l1.8 1.8L15 10"/>
+          </svg>
+          <span class="tab-name">安防</span>
+        </button>
+        <button type="button" class="tab-item" id="scene-deck-toggle" aria-label="场景" aria-controls="scene-deck" aria-expanded="false" title="场景">
+          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m10 4 2.4 6.6L19 13l-6.6 2.4L10 22l-2.4-6.6L1 13l6.6-2.4L10 4ZM19 2v6m-3-3h6"/>
+          </svg>
+          <span class="tab-name">场景</span>
+        </button>
+        <button type="button" class="icon-btn edit-toggle-btn tab-item" id="btn-edit-toggle" title="编辑户型" aria-label="编辑户型">
+          <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <span class="tab-name edit-toggle-label" id="edit-toggle-label">编辑</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <aside id="preview-palette" class="thin-scroll" aria-label="全屋调色" hidden>
+    <div class="palette-head">
+      <h2>墙体与底板</h2>
+      <button type="button" id="palette-close" aria-label="关闭调色面板">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M5 15 15 5"/></svg>
+      </button>
+    </div>
+    <div class="palette-row">
+      <label for="palette-wall-color">墙体</label>
+      <input type="color" id="palette-wall-color" />
+      <input type="text" id="palette-wall-hex" aria-label="墙体色号" maxlength="7" spellcheck="false" autocomplete="off" />
+      <label for="palette-wall-transparency">透明度</label>
+      <input type="range" id="palette-wall-transparency" aria-label="墙体透明度" min="0" max="100" />
+      <output for="palette-wall-transparency"></output>
+    </div>
+    <div class="palette-row">
+      <label for="palette-floor-color">底板</label>
+      <input type="color" id="palette-floor-color" />
+      <input type="text" id="palette-floor-hex" aria-label="底板色号" maxlength="7" spellcheck="false" autocomplete="off" />
+      <label for="palette-floor-transparency">透明度</label>
+      <input type="range" id="palette-floor-transparency" aria-label="底板透明度" min="0" max="100" />
+      <output for="palette-floor-transparency"></output>
+    </div>
+    <div class="palette-foot">
+      <span>全部楼层 · 随户型保存</span>
+      <button type="button" id="palette-reset">恢复默认</button>
+    </div>
+  </aside>
+
+  <!-- Device control panel -->
+  <div class="panel hidden" id="control-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title" id="panel-title">灯光</div>
+        <div class="panel-room" id="panel-room">客厅</div>
+      </div>
+      <button class="icon-btn" id="panel-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="panel-body thin-scroll">
+      <div class="field device-config-only">
+        <label for="device-name">名称</label>
+        <input type="text" id="device-name" placeholder="设备名称" />
+      </div>
+      <div class="field device-config-only">
+        <div class="area-field-heading"><label for="device-room">所属区域</label><span id="device-area-mode"></span></div>
+        <div class="device-area-picker">
+          <select id="device-room" aria-label="所属区域"></select>
+          <button type="button" id="device-area-auto" aria-pressed="true" title="恢复按设备所在位置自动分配区域">自动</button>
+        </div>
+        <p class="field-hint">可指定本层已画好边界的区域。点「自动」恢复按位置分配。</p>
+      </div>
+      <div class="field device-config-only">
+        <label for="device-type">类型</label>
+        <select id="device-type">
+          <option value="light">灯光 light</option>
+          <option value="switch">开关 switch</option>
+          <option value="sensor">传感器 sensor</option>
+          <option value="binary_sensor">二元传感 binary_sensor</option>
+          <option value="cover">窗帘 cover</option>
+          <option value="fan">风扇 fan</option>
+          <option value="scene">场景 scene</option>
+        </select>
+      </div>
+      <div class="field device-config-only">
+        <label for="entity-select">绑定 Home Assistant 实体</label>
+        <select id="entity-select">
+          <option value="">— 未绑定（本地模拟）—</option>
+        </select>
+        <p class="field-hint">搜索兼容实体并确认绑定；控制设备请返回预览</p>
+      </div>
+      <div class="row" id="power-row">
+        <span>开关</span>
+        <label class="switch">
+          <input type="checkbox" id="toggle-power" aria-label="设备开关" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="row" id="brightness-row">
+        <span>亮度</span>
+        <div class="slider-wrap">
+          <input type="range" id="brightness" min="0" max="100" value="100" aria-label="亮度" />
+          <span id="brightness-val">100%</span>
+        </div>
+        <div class="level-stops" role="group" aria-label="常用亮度">
+          <button type="button" data-level="15">15%</button>
+          <button type="button" data-level="50">50%</button>
+          <button type="button" data-level="80">80%</button>
+          <button type="button" data-level="100">100%</button>
+        </div>
+      </div>
+      <div class="row" id="kelvin-row">
+        <span>色温</span>
+        <div class="slider-wrap">
+          <input type="range" id="kelvin" min="2700" max="6500" step="50" value="4000" aria-label="色温" />
+          <span id="kelvin-val">4000K</span>
+        </div>
+        <div class="level-stops" role="group" aria-label="常用色温">
+          <button type="button" data-level="2700">暖光</button>
+          <button type="button" data-level="4000">自然光</button>
+          <button type="button" data-level="6000">冷光</button>
+        </div>
+      </div>
+      <div class="row" id="sensor-row" style="display:none">
+        <span>读数</span>
+        <span id="sensor-value" class="sensor-value">—</span>
+      </div>
+      <button type="button" class="btn-danger-text device-config-only" id="btn-delete-device">删除此设备</button>
+    </div>
+  </div>
+
+  <!-- Edit property panel -->
+  <div class="panel edit-panel hidden" id="edit-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title" id="edit-panel-title">属性</div>
+        <div class="panel-room" id="edit-panel-type">未选中</div>
+      </div>
+      <button class="icon-btn" id="edit-panel-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="panel-body thin-scroll" id="edit-panel-body">
+      <p class="empty-hint">点击墙体或家具进行编辑</p>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="zone-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">区域</div>
+        <div class="panel-room" id="zone-panel-sub"></div>
+      </div>
+      <button class="icon-btn" id="zone-panel-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="panel-body thin-scroll">
+      <div class="field">
+        <label for="zone-name">区域名称</label>
+        <input type="text" id="zone-name" maxlength="80" placeholder="例如 客厅" />
+        <div id="zone-presets" class="chip-row" aria-label="快捷命名">
+          <button type="button" class="chip" data-name="客厅">客厅</button>
+          <button type="button" class="chip" data-name="主卧">主卧</button>
+          <button type="button" class="chip" data-name="次卧">次卧</button>
+          <button type="button" class="chip" data-name="厨房">厨房</button>
+          <button type="button" class="chip" data-name="卫生间">卫生间</button>
+          <button type="button" class="chip" data-name="餐厅">餐厅</button>
+          <button type="button" class="chip" data-name="书房">书房</button>
+          <button type="button" class="chip" data-name="阳台">阳台</button>
+        </div>
+        <p id="zone-hint" class="field-hint">设备放入此范围时，自动归到这个区域。</p>
+        <button type="button" id="zone-draw-boundary" hidden>补画边界</button>
+      </div>
+      <div class="field zone-fill">
+        <label for="zone-fill-color">区域填色</label>
+        <input type="color" id="zone-fill-color" />
+        <button type="button" id="zone-fill-reset">恢复默认</button>
+        <label for="zone-fill-transparency">透明度</label>
+        <input type="range" id="zone-fill-transparency" min="0" max="100" />
+        <output for="zone-fill-transparency" id="zone-fill-value"></output>
+      </div>
+      <div class="field" id="zone-security">
+        <label for="zone-entity-picker-button">安防联动（可选）</label>
+        <div class="zone-binding">
+          <select id="zone-entity" aria-label="区域安防联动实体" hidden></select>
+          <button type="button" class="zone-binding-clear" id="zone-entity-clear" hidden aria-label="解除安防绑定，恢复区域内自动判定">解绑</button>
+        </div>
+        <p class="field-hint">未绑定时由区域内传感器自动判定。联动触发时标红，解除后恢复区域填色。</p>
+      </div>
+      <section class="field" id="zone-environment" aria-labelledby="zone-environment-title">
+        <div class="area-field-heading">
+          <h3 id="zone-environment-title">环境与地暖</h3>
+          <span id="zone-environment-status" role="status"></span>
+        </div>
+        <p class="field-hint">默认自动匹配区域内的设备。可单独指定数据来源，地暖状态不影响安防。</p>
+        <div id="zone-environment-fields"></div>
+      </section>
+      <button type="button" class="btn-danger-text" id="btn-delete-zone">删除此区域</button>
+    </div>
+  </div>
+
+  <!-- Furniture catalog -->
+  <div class="panel catalog-panel hidden" id="catalog-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">添加家具</div>
+        <span class="catalog-group-count" aria-live="polite"></span>
+      </div>
+      <button class="icon-btn" id="catalog-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="furniture-catalog-tools">
+      <input id="furniture-search" type="search" aria-label="搜索家具" placeholder="搜索家具" autocomplete="off" />
+    </div>
+    <div class="catalog-grid thin-scroll" id="catalog-grid"></div>
+  </div>
+
+  <!-- Device catalog -->
+  <div class="panel device-catalog-panel hidden" id="device-catalog-panel" aria-labelledby="device-catalog-title">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title" id="device-catalog-title">添加设备控制点</div>
+        <span class="catalog-group-count" id="device-catalog-count" aria-live="polite"></span>
+      </div>
+      <button class="icon-btn" id="device-catalog-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="device-catalog-tools">
+      <label class="device-catalog-search">
+        <span class="sr-only">搜索设备</span>
+        <input type="search" id="device-catalog-search" placeholder="搜索设备" autocomplete="off" />
+      </label>
+    </div>
+    <div class="device-catalog-list thin-scroll" id="device-catalog-list"></div>
+    <div class="device-catalog-footer" id="device-catalog-footer">
+      <span id="device-catalog-source">放置后可绑定 Home Assistant</span>
+    </div>
+  </div>
+
+  <!-- Settings / HA -->
+  <div class="panel settings-panel hidden" id="settings-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">设置</div>
+        <div class="panel-room">Home Assistant 连接</div>
+      </div>
+      <button class="icon-btn" id="settings-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="panel-body thin-scroll">
+      <p class="field-hint" id="ha-managed" hidden>通过 Home Assistant 插件自动连接，无需手动配置。</p>
+      <div class="field" data-ha-manual>
+        <label for="ha-url">HA 地址</label>
+        <input type="text" id="ha-url" placeholder="http://homeassistant.local:8123" />
+        <p class="field-hint">局域网地址，协议需与本页一致（HTTP/HTTPS）</p>
+      </div>
+      <div class="field" data-ha-manual>
+        <label for="ha-token">长期访问令牌</label>
+        <input type="password" id="ha-token" placeholder="粘贴 Long-Lived Access Token" autocomplete="off" />
+        <p class="field-hint">HA 用户资料 → 长期访问令牌 → 创建</p>
+      </div>
+      <div class="row">
+        <span>连接状态</span>
+        <span class="ha-inline muted-text" id="ha-connection-detail" role="status">未连接</span>
+      </div>
+      <div class="field">
+        <label>光照时间</label>
+        <div class="slider-wrap">
+          <input type="range" id="daylight-slider" min="6" max="22" step="0.5" value="22" aria-label="光照时间" />
+          <span id="daylight-val">22:00</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btn-ha-connect">连接</button>
+        <button type="button" class="btn" id="btn-ha-save" data-ha-manual>保存设置</button>
+      </div>
+      <p id="ha-save-feedback" class="field-hint" role="status"></p>
+      <div class="field">
+        <label>布局文件</label>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-layout-import">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/>
+            </svg>
+            <span>导入布局</span>
+          </button>
+        </div>
+        <button type="button" class="btn" id="btn-layout-restore" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M3 4h18v5H3zM5 9v11h14V9M12 17v-5m-3 3 3-3 3 3"/>
+          </svg>
+          <span>恢复导入前备份</span>
+        </button>
+        <button type="button" class="btn" id="btn-versions">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M3 4v6h6M3.3 10a9 9 0 1 1 .8 6M12 7v5l3 2"/>
+          </svg>
+          <span>版本历史</span>
+        </button>
+        <input type="file" id="layout-file" accept=".json,application/json" hidden />
+      </div>
+      <div class="help-box">
+        <strong>对接步骤</strong>
+        <ol>
+          <li data-ha-manual>在 HA 创建长期访问令牌</li>
+          <li data-ha-manual>填写地址与令牌后点「连接」</li>
+          <li>编辑模式 → 右侧「本层场景」可绑定场景或脚本、设置归属区域</li>
+          <li>编辑模式 →「设备」可放置新控制点</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- New floor plan -->
+  <dialog id="floor-rename-dialog" aria-labelledby="floor-rename-title">
+    <form>
+      <h3 id="floor-rename-title">重命名本层</h3>
+      <label for="floor-rename-name">楼层名称</label>
+      <input id="floor-rename-name" type="text" autocomplete="off" aria-describedby="floor-rename-error" />
+      <div id="floor-rename-error" role="alert"></div>
+      <div class="btn-row">
+        <button type="button" id="floor-rename-cancel">取消</button>
+        <button type="submit">确定</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="panel new-floor-panel hidden" id="new-floor-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">新建楼层</div>
+        <div class="panel-room">保留已有楼层，新楼层将自动保存</div>
+      </div>
+      <button class="icon-btn" id="new-floor-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="panel-body thin-scroll">
+      <div class="field">
+        <label for="nf-name">楼层名称</label>
+        <input type="text" id="nf-name" placeholder="例如 2F / 阁楼" />
+      </div>
+      <div class="field">
+        <label for="nf-template">起始布局</label>
+        <select id="nf-template">
+          <option value="empty">空白楼层</option>
+          <option value="demo-home">南风里 · 完整智能家居示例</option>
+          <option value="living">客厅（沙发+茶几+电视柜）</option>
+          <option value="bedroom">卧室（床+床头柜+衣柜）</option>
+          <option value="kitchen">厨房（橱柜+冰箱）</option>
+          <option value="bathroom">卫生间（马桶+洗手台）</option>
+          <option value="office">开放式办公（书桌+办公椅）</option>
+          <option value="plan-4f">示例公寓（虚构）</option>
+        </select>
+      </div>
+      <div class="floor-dimensions">
+        <div class="field">
+          <label for="nf-width">宽度（米）</label>
+          <input type="number" id="nf-width" value="10" min="2" max="50" step="any" required />
+        </div>
+        <div class="field">
+          <label for="nf-depth">进深（米）</label>
+          <input type="number" id="nf-depth" value="8" min="2" max="50" step="any" required />
+        </div>
+      </div>
+      <p id="nf-summary" class="field-hint" aria-live="polite"></p>
+      <div class="snap-row">
+        <span>生成外轮廓墙</span>
+        <label class="switch">
+          <input type="checkbox" id="nf-outer-walls" aria-label="生成外轮廓墙" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="new-floor-cancel">取消</button>
+        <button type="button" class="btn primary" id="new-floor-create">创建楼层</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" role="status" aria-live="polite"></div>
+
+  <!-- Context menu -->
+  <div class="context-menu hidden" id="context-menu"></div>
+
+  <!-- Modal confirm dialog -->
+  <dialog class="modal-overlay hidden" id="modal-overlay" aria-labelledby="modal-title" aria-describedby="modal-message">
+    <div class="modal-box">
+      <div class="modal-title" id="modal-title">确认操作</div>
+      <div class="modal-message" id="modal-message"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="modal-cancel" autofocus>取消</button>
+        <button type="button" class="btn primary" id="modal-confirm">确认</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Shortcuts panel -->
+  <div class="panel shortcuts-panel hidden" id="shortcuts-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">操作帮助</div>
+        <div class="panel-room">触摸手势与键盘快捷操作</div>
+      </div>
+      <button class="icon-btn" id="shortcuts-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="shortcuts-grid thin-scroll">
+      <span class="touch-help">3D 视图：右键拖动平移户型和旋转中轴，左键在选中框外拖动旋转，滚轮缩放。原地右击取消当前操作。</span>
+      <span class="touch-help">触摸：先点击选中模型，框内任意位置拖动当前物体，四周控制点缩放；框外拖动时，平面平移、3D 旋转；双指平移和缩放视角。</span>
+      <span class="touch-help">缩放：拖动黄色虚线框角点等比调整，边点单向拉伸；第二指加入会取消本次调整。</span>
+      <span class="touch-help">旋转：点击选中操作条的“旋转”，再左右拖动框内调整角度；“转 90°”每次旋转四分之一圈，点击“移动”恢复位置调整。</span>
+      <span class="touch-help">绘制：轻点加点，使用操作条完成、闭合、撤点或取消；双指只调整视角。</span>
+      <span class="touch-help">添加：点击目录条目，在画布中心新增，再直接拖动。设备控制请返回预览。</span>
+      <kbd>2</kbd><span class="sc-desc">切换平面视图</span>
+      <kbd>3</kbd><span class="sc-desc">切换 3D 视图</span>
+      <kbd>G</kbd><span class="sc-desc">选中后：移动</span>
+      <kbd>R</kbd><span class="sc-desc">选中后：旋转</span>
+      <kbd>S</kbd><span class="sc-desc">选中框：角点等比缩放，边点拉伸</span>
+      <kbd>V</kbd><span class="sc-desc">回到直接移动</span>
+      <kbd>N</kbd><span class="sc-desc">户型绘制、延伸墙体和拖动家具：吸附 开/关</span>
+      <kbd>Enter</kbd><span class="sc-desc">闭合当前墙体</span>
+      <kbd>Del</kbd><span class="sc-desc">删除选中对象</span>
+      <kbd>Esc</kbd><span class="sc-desc">取消/结束绘制</span>
+      <kbd>Ctrl+Z</kbd><span class="sc-desc">撤销</span>
+      <kbd>Ctrl+Y</kbd><span class="sc-desc">重做</span>
+      <kbd>Ctrl+D</kbd><span class="sc-desc">复制选中</span>
+      <kbd>Ctrl+S</kbd><span class="sc-desc">保存布局</span>
+      <kbd>?</kbd><span class="sc-desc">打开此帮助面板</span>
+    </div>
+  </div>
+
+  <!-- Onboarding guide -->
+  <dialog class="guide-overlay hidden" id="guide-overlay" aria-labelledby="guide-title" aria-describedby="guide-desc">
+    <div class="guide-card">
+      <div class="guide-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></svg>
+      </div>
+      <div class="guide-title" id="guide-title"></div>
+      <div class="guide-desc" id="guide-desc"></div>
+      <div id="guide-start" hidden>
+        <button type="button" data-start="demo">体验示例</button>
+        <button type="button" data-start="blank">从零创建</button>
+      </div>
+      <div class="guide-actions">
+        <button type="button" class="btn" id="guide-skip">跳过</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./node_modules/three/build/three.module.js",
+      "three/addons/": "./node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+  <div class="draw-measure hidden" id="draw-measure">0.0 m</div>
+  <div id="wall-start-lens" hidden aria-hidden="true">
+    <canvas width="288" height="144"></canvas>
+    <span></span>
+  </div>
+
+  <script type="module" src="js/main.js?v=mcu47-p0c"></script>
+  <script type="module" src="js/mobile-ui.js?v=mcu47-mobile"></script>
+  <script type="module">
+    window.addEventListener("error", (e) => {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const el = document.createElement("div");
+      el.className = "toast-item toast-warn show";
+      el.innerHTML = `<span class="toast-icon">⚠</span><span class="toast-msg"></span>`;
+      el.querySelector(".toast-msg").textContent = "脚本错误: " + (e.message || "未知");
+      container.appendChild(el);
+      setTimeout(() => { el.classList.add("hide"); setTimeout(() => el.remove(), 400); }, 5000);
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const el = document.createElement("div");
+      el.className = "toast-item toast-warn show";
+      el.innerHTML = `<span class="toast-icon">⚠</span><span class="toast-msg"></span>`;
+      el.querySelector(".toast-msg").textContent = "加载失败: " + (e.reason?.message || e.reason || "未知");
+      container.appendChild(el);
+      setTimeout(() => { el.classList.add("hide"); setTimeout(() => el.remove(), 400); }, 5000);
+    });
+  </script>
+</body>
+</html>

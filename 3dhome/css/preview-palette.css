@@ -1,0 +1,41 @@
+/* Palette replaces the inspector body without covering the plan's 3D preview. */
+#preview-palette[hidden], body:not(.edit-mode) #preview-palette,
+#panel-dock:has(> :is(#preview-palette, #editor-floor-devices, #floor-scene-manager):not([hidden])) > :is(.panel,#editor-floor-properties) {
+  display: none !important;
+}
+#preview-palette {
+  flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums;
+}
+#preview-palette :is(.palette-head,.palette-foot) {
+  display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 10px 20px;
+}
+#preview-palette .palette-head { background: var(--ui-panel-header); }
+#preview-palette h2 { margin: 0; font-size: 17px; font-weight: 600; }
+#preview-palette h2::before {
+  content: ''; display: inline-block; width: 6px; height: 6px;
+  background: var(--accent); margin: 0 10px 3px 2px; transform: rotate(45deg);
+}
+#preview-palette svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+#preview-palette button {
+  display: grid; place-items: center; height: 44px; min-width: 44px; padding: 0 8px;
+  font-size: 12px; border: 0; background: transparent; color: var(--muted); border-radius: 6px;
+}
+#preview-palette #palette-reset { color: var(--accent); }
+#preview-palette button:hover { color: var(--text); background: var(--ui-accent-soft); }
+#preview-palette .palette-foot { font-size: 12px; color: var(--muted); border-top: 1px solid var(--ui-line); }
+#preview-palette .palette-row {
+  display: grid; grid-template-columns: 44px 1fr 48px 36px; align-items: center; gap: 4px 8px;
+  border-top: 1px solid var(--ui-line); padding: 16px 20px 8px;
+}
+#preview-palette .palette-row label:first-child { font-size: 14px; font-weight: 600; }
+#preview-palette .palette-row label:not(:first-child) { font-size: 12px; color: var(--muted); }
+#panel-dock #preview-palette input { width: 100%; min-width: 0; margin: 0; padding: 0; height: 44px; }
+#panel-dock #preview-palette input[type=color] { cursor: pointer; overflow: hidden; }
+#preview-palette input::-webkit-color-swatch-wrapper { padding: 0; }
+#preview-palette input::-webkit-color-swatch { border: 0; }
+#panel-dock #preview-palette input[type=text] {
+  grid-column: 3 / -1; text-align: center; font: 14px ui-monospace, Consolas, monospace; user-select: text;
+}
+#preview-palette input[type=range] { grid-column: 2 / 4; }
+#preview-palette output { color: var(--accent); text-align: right; font-size: 12px; }

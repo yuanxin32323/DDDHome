@@ -1,0 +1,115 @@
+.device-label-icon { display: none; }
+body.edit-mode #labels { display: block; }
+.device-label { box-sizing: border-box; width: 108px; min-width: 108px; max-width: 108px; height: 44px; min-height: 44px; padding: 5px 8px; transform: translate(-50%, -50%); touch-action: none; }
+.device-label:hover { transform: translate(-50%, -50%); }
+.device-label.expanded-light { will-change: translate; }
+.device-label.expanded-light:hover { transform: translate(-50%, -50%); }
+.device-label::before { display: none; }
+.device-label .name, .device-label .value { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.device-label.selected { outline: 2px solid #ffe74a; outline-offset: 2px; }
+.device-label:focus-visible { outline: 2px solid #ffe74a; outline-offset: 3px; }
+.device-label:not(.compact-device) { border: 0; border-left: 2px solid #c8c9cb; border-radius: 0; background: rgba(75, 77, 80, 0.65); box-shadow: none; backdrop-filter: none; }
+.device-label:not(.compact-device).on { border-left-color: #ffe74a; }
+.device-label:not(.compact-device):hover { background: rgba(85, 87, 90, 0.85); }
+.device-label.collapsed-light { box-sizing: border-box; width: 108px; min-width: 108px; max-width: 108px; height: 44px; min-height: 44px; padding: 5px 8px; transform: translate(-50%, -50%); }
+.device-label.collapsed-light:hover { transform: translate(-50%, -50%); }
+.device-label.collapsed-light .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.device-label.cluster { box-sizing: border-box; width: 108px; height: 44px; padding: 5px 8px; transform: translate(-50%, -50%); }
+.device-label.cluster:hover { transform: translate(-50%, -50%); }
+
+.device-edit-marker,
+.device-label.compact-device {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  max-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+
+.device-label.compact-device:hover { transform: translate(-50%, -50%); }
+.device-label.compact-device::before { display: none; }
+.device-label.compact-device .device-label-icon { display: block; font-size: 15px; }
+.device-edit-marker .device-edit-marker-icon { width: 28px; height: 28px; font-size: 13px; }
+.device-edit-marker .device-edit-marker-name,
+.device-label.compact-device .name {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 150px;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #20242a;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  visibility: hidden;
+}
+.device-label.compact-device .value {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #20242a;
+  padding: 2px 5px;
+  max-width: 140px;
+  white-space: nowrap;
+  font-size: 11px;
+  visibility: hidden;
+}
+.device-edit-marker:is(:hover, :focus-visible, .selected) .device-edit-marker-name,
+.device-label.compact-device:is(:hover, :focus-visible, .selected) :is(.name, .value) { visibility: inherit; }
+.device-edit-marker:is(:hover, :focus-visible, .selected),
+.device-label.compact-device:is(:hover, :focus-visible, .selected) { z-index: 8; }
+.device-edit-marker[data-device-type="sensor"] .device-edit-marker-icon,
+.device-edit-marker[data-device-type="binary_sensor"] .device-edit-marker-icon { color: #8fd3ff; background: #28414d; }
+.device-edit-marker[data-device-type="switch"] .device-edit-marker-icon,
+.device-edit-marker[data-device-type="cover"] .device-edit-marker-icon,
+.device-edit-marker[data-device-type="fan"] .device-edit-marker-icon { color: #7ee787; background: #284232; }
+
+.device-screen-cluster {
+  position: absolute;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 2px solid #72c4bf;
+  border-radius: 50%;
+  background: #253c3d;
+  color: #e7ffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 6;
+}
+.device-screen-cluster:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.device-label-overflow {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 9;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: #25292d;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.device-label-overflow[hidden] { display: none; }
