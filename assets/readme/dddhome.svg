@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 365 72" width="365" height="72">
+  <title>DDDHome</title>
+  <style>
+    .ddd { stroke: #078667 }
+    .home { stroke: #183632 }
+    @media (prefers-color-scheme: dark) {
+      .ddd { stroke: #79e5bc }
+      .home { stroke: #eefbf6 }
+    }
+  </style>
+  <g fill="none" stroke-linejoin="round">
+    <g class="ddd" stroke-width="11">
+      <path id="d" d="M10 11H23C39 11 45 22 45 36S39 61 23 61H10Z"/>
+      <use href="#d" x="50"/>
+      <use href="#d" x="100"/>
+    </g>
+    <g class="home" stroke-width="8" stroke-linecap="round">
+      <path d="M164 10V62M164 35H198M198 10V62"/>
+      <ellipse cx="229" cy="44" rx="16" ry="18"/>
+      <path d="M258 62V27M258 41C258 22 284 20 284 39V62M284 41C284 22 310 20 310 39V62"/>
+      <path d="M325 44H356C356 33 350 26 341 26C331 26 325 34 325 44S332 62 342 62Q350 62 355 57"/>
+    </g>
+  </g>
+</svg>

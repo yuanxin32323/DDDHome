@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="570" height="23" viewBox="0 0 570 23" fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+  <title>Home Assistant App · Docker Compose · Node.js 24+ · AGPL-3.0-only</title>
+  <g transform="translate(0)">
+    <clipPath id="pill0"><rect width="150" height="23" rx="4"/></clipPath>
+    <g clip-path="url(#pill0)">
+      <rect width="111" height="23" fill="#50545b"/>
+      <rect x="111" width="39" height="23" fill="#0875bd"/>
+    </g>
+    <text x="55.5" y="16">Home Assistant</text><text x="130.5" y="16">App</text>
+  </g>
+  <g transform="translate(158)">
+    <clipPath id="pill1"><rect width="132" height="23" rx="4"/></clipPath>
+    <g clip-path="url(#pill1)">
+      <rect width="58" height="23" fill="#50545b"/>
+      <rect x="58" width="74" height="23" fill="#147cb9"/>
+    </g>
+    <text x="29" y="16">Docker</text><text x="95" y="16">Compose</text>
+  </g>
+  <g transform="translate(298)">
+    <clipPath id="pill2"><rect width="103" height="23" rx="4"/></clipPath>
+    <g clip-path="url(#pill2)">
+      <rect width="62" height="23" fill="#50545b"/>
+      <rect x="62" width="41" height="23" fill="#287647"/>
+    </g>
+    <text x="31" y="16">Node.js</text><text x="82.5" y="16">24+</text>
+  </g>
+  <g transform="translate(409)">
+    <clipPath id="pill3"><rect width="161" height="23" rx="4"/></clipPath>
+    <g clip-path="url(#pill3)">
+      <rect width="57" height="23" fill="#50545b"/>
+      <rect x="57" width="104" height="23" fill="#7552b8"/>
+    </g>
+    <text x="28.5" y="16">license</text><text x="109" y="16">AGPL-3.0-only</text>
+  </g>
+</svg>

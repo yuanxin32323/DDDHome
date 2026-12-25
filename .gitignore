@@ -84,6 +84,12 @@ tmp/
 *.jpg
 *.jpeg
 *.webp
+# Reviewed fictional demo only; check-release.mjs pins their content.
+!/assets/readme/editor.webp
+!/assets/readme/floor-plan.webp
+!/assets/readme/lighting.webp
+!/assets/readme/overview.webp
+!/assets/readme/scenes.webp
 *.har
 *.trace.zip
 *.sqlitedb

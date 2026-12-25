@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -11,6 +12,17 @@ const git = (args, input) => execFileSync('git', args, {
 });
 const rootFiles = new Set(['.gitattributes', '.gitignore', '.githooks/pre-commit',
   'LICENSE', 'README.md', 'THIRD_PARTY_NOTICES.md', 'repository.yaml']);
+const readmeFiles = new Set(['3dhome/docs/ai-install.md', 'assets/readme/dddhome.svg',
+  'assets/readme/draw-design-drive.svg', 'assets/readme/platforms.svg']);
+// Only reviewed captures of the fictional demo may bypass text checks. Recheck
+// each replacement for private layouts, device names and metadata before repinning.
+const demoImages = new Map([
+  ['assets/readme/editor.webp', '2f940c36c13118a2828167a6ec0ec4fd7ebb57a96eab39bba6a16f5255787db0'],
+  ['assets/readme/floor-plan.webp', 'f932976885902b8d92245fde510d3ad0d9714c3bb10abddc6d017c866e7cfd33'],
+  ['assets/readme/lighting.webp', '45e49c3dd3c097623f1fc20d409c2635c00d68b3c117e0cd72e16baf3deaf630'],
+  ['assets/readme/overview.webp', '6af70f5f0929bb123b57c16028a1bf7d632909956c1f6e81486e3ebaaed92216'],
+  ['assets/readme/scenes.webp', 'a80f2c6ea4c13efa43438261ced1a87561ca6daf5439ad29c6ffe75bf73c3e1d'],
+]);
 const appFiles = new Set(['LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'README.zh-CN.md',
   'README.addon.md', 'DOCS.md', '.dockerignore', '.env.example', 'Dockerfile', 'compose.yaml',
   'config.yaml', 'index.html', 'package.json', 'package-lock.json', 'server.mjs']);
@@ -26,7 +38,8 @@ for (const record of git(listing).toString().split('\0').filter(Boolean)) {
   const file = record.slice(split + 1);
   const [mode, a, b] = record.slice(0, split).split(' ');
   const local = file.startsWith('3dhome/') ? file.slice(7) : '';
-  const allowed = rootFiles.has(file) || appFiles.has(local) || documents.has(local) || modulePath.test(local);
+  const allowed = rootFiles.has(file) || readmeFiles.has(file) || demoImages.has(file)
+    || appFiles.has(local) || documents.has(local) || modulePath.test(local);
   if (!allowed || (!head && b !== '0') || !['100644', '100755'].includes(mode)) {
     throw Error('Not an approved public file or mode: ' + JSON.stringify(file));
   }
@@ -43,6 +56,11 @@ for (const [file, oid] of entries) {
   assert.ok(hash === oid && type === 'blob' && Number.isSafeInteger(+size), 'Invalid Git object: ' + file);
   const bytes = batch.subarray(end + 1, end + 1 + Number(size));
   offset = end + 2 + Number(size);
+  if (demoImages.has(file)) {
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), demoImages.get(file),
+      'Review changed demo screenshot before sharing: ' + file);
+    continue;
+  }
   assert.ok(!bytes.includes(0) && bytes.length === +size, 'Invalid text file: ' + file);
   files.set(file, bytes.toString('utf8'));
 }
@@ -69,10 +87,11 @@ for (const [file, text] of files) {
     // Browser imports such as PDF.js resolve inside the installed dependencies.
     const dependency = /^3dhome\/(node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(local);
     if (dependency && Object.hasOwn(lock.packages, dependency[1])) return;
-    if (!files.has(local)) throw Error('Missing dependency in ' + file + ': ' + local);
+    if (!entries.has(local)) throw Error('Missing dependency in ' + file + ': ' + local);
   };
   if (file.endsWith('.md')) {
     for (const [, target] of text.matchAll(/\]\((?!https?:|#)([^)#]+)(?:#[^)]*)?\)/g)) requireTarget(target);
+    for (const [, target] of text.matchAll(/<(?:img|a)\s[^>]*?\b(?:src|href)=["'](?!https?:|#)([^"'#]+)/gi)) requireTarget(target);
   }
   if (/\.[cm]?js$/.test(file)) {
     const imports = /(?:^\s*(?:import|export)\s+(?:[^;'"()]*?\s+from\s*)?|\bimport\s*\(\s*)['"](\.{1,2}\/[^'"]+\.m?js)['"]/gm;
@@ -121,4 +140,4 @@ assert.ok(docker.includes('/build/node_modules/pdfjs-dist /app/node_modules/pdfj
 assert.ok(docker.includes('COPY package.json server.mjs index.html ./') && docker.includes('COPY server/ ./server/')
   && docker.includes('CMD ["node", "server.mjs"]'), 'container includes and starts the Node backend');
 assert.ok(!/python/i.test(docker) && Object.values(pkg.scripts).every(command => !/\bpython\b/.test(command)), 'release runtime and commands use Node only');
-console.log(`Public tree OK: ${files.size} files (${head ? 'HEAD' : 'staged'}). Review the diff before sharing.`);
+console.log(`Public tree OK: ${entries.size} files (${head ? 'HEAD' : 'staged'}). Review the diff before sharing.`);
