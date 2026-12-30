@@ -48,6 +48,7 @@
   <link rel="stylesheet" href="css/collection-members.css" />
   <link rel="stylesheet" href="css/collection-canvas.css" />
   <link rel="stylesheet" href="css/collection-position.css" />
+  <link rel="stylesheet" href="css/weather.css" />
 </head>
 <body class="app-loading proposal-ui">
   <div id="boot-loader" role="progressbar" aria-label="正在加载户型" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -99,6 +100,7 @@
             </div>
           </div>
         </div>
+        <button type="button" id="weather-panel-card" class="weather-panel-card" aria-haspopup="dialog" aria-expanded="false" aria-controls="weather-dialog" aria-label="天气面板：查看预报与设置"></button>
         <aside id="room-deck" class="thin-scroll" aria-label="本层区域设备" hidden></aside>
         <aside id="scene-deck" aria-labelledby="scene-deck-title" hidden>
           <header>
@@ -703,6 +705,103 @@
       </div>
     </div>
   </div>
+
+  <dialog id="weather-dialog" class="weather-dialog" aria-labelledby="weather-dialog-title">
+    <header class="weather-dialog-head">
+      <div>
+        <h2 id="weather-dialog-title">天气与预报</h2>
+        <p id="weather-dialog-subtitle" class="weather-dialog-sub">和风天气</p>
+      </div>
+      <button type="button" id="weather-dialog-close" class="icon-btn weather-dialog-close" aria-label="关闭天气面板">✕</button>
+    </header>
+    <div id="weather-tabs" class="weather-tabs" role="tablist" aria-label="天气面板切换">
+      <button type="button" id="weather-tab-forecast" role="tab" aria-selected="true" aria-controls="weather-panel-forecast">实况与 7 天预报</button>
+      <button type="button" id="weather-tab-settings" role="tab" aria-selected="false" aria-controls="weather-panel-settings" tabindex="-1">天气设置</button>
+    </div>
+    <div id="weather-banner" class="weather-banner" role="status" hidden></div>
+    <div id="weather-panel-forecast" class="weather-tab-panel" role="tabpanel" aria-labelledby="weather-tab-forecast">
+      <section class="weather-current-section" aria-label="当前天气">
+        <div class="weather-section-bar">
+          <h3>当前实况</h3>
+          <button type="button" id="weather-refresh" class="btn weather-refresh-btn">刷新天气</button>
+        </div>
+        <p id="weather-refresh-status" class="field-hint weather-refresh-status" role="status" aria-live="polite"></p>
+        <div id="weather-current-card" class="weather-current-card" hidden>
+          <div class="weather-current-main">
+            <div id="weather-current-icon" class="weather-current-icon" aria-hidden="true"></div>
+            <div>
+              <div id="weather-current-temp" class="weather-current-temp">—</div>
+              <div id="weather-current-condition" class="weather-current-condition">—</div>
+            </div>
+          </div>
+          <div class="weather-current-side">
+            <p id="weather-location-name-label" class="weather-location-name">当前位置</p>
+            <p><span>观测时间</span><span id="weather-current-time">—</span></p>
+            <p><span>体感温度</span><span id="weather-current-feels">—</span></p>
+          </div>
+          <dl class="weather-current-grid">
+            <div><dt>湿度</dt><dd id="weather-current-humidity">—</dd></div>
+            <div><dt>风速</dt><dd id="weather-current-wind">—</dd></div>
+            <div><dt>降水量</dt><dd id="weather-current-precip">—</dd></div>
+            <div><dt>云量</dt><dd id="weather-current-cloud">—</dd></div>
+          </dl>
+        </div>
+        <p id="weather-no-current" class="weather-empty-hint">暂无当前实况数据。完成设置后可点击「刷新天气」获取最新天气。</p>
+      </section>
+      <section id="weather-forecast-section" class="weather-forecast-section" aria-label="7 天预报" hidden>
+        <div class="weather-section-bar">
+          <h3>未来 7 天预报</h3>
+          <div class="weather-forecast-meta">
+            <span class="weather-forecast-note">预报仅供查看</span>
+            <footer id="weather-attribution" class="weather-attribution" hidden></footer>
+          </div>
+        </div>
+        <div id="weather-forecast-list" class="weather-forecast-list"></div>
+      </section>
+    </div>
+    <div id="weather-panel-settings" class="weather-tab-panel" role="tabpanel" aria-labelledby="weather-tab-settings" hidden>
+      <form id="weather-settings-form" novalidate>
+        <p class="field-hint weather-settings-intro">使用和风天气（QWeather）数据。API Key 只提交到服务端保存，读取接口不会返回密钥明文。</p>
+        <div class="field">
+          <label for="weather-api-host">API Host</label>
+          <input type="text" id="weather-api-host" placeholder="https://abc123.qweatherapi.com" autocomplete="off" spellcheck="false" />
+          <p class="field-hint">填写和风控制台分配的专属 API Host（https://*.qweatherapi.com），不含路径</p>
+        </div>
+        <div class="field">
+          <label for="weather-api-key">API Key</label>
+          <input type="password" id="weather-api-key" autocomplete="new-password" spellcheck="false" />
+          <p class="field-hint" id="weather-api-key-hint">密钥仅通过服务端保存，不会写入浏览器存储。</p>
+        </div>
+        <div class="field">
+          <label for="weather-location-name">位置名称</label>
+          <input type="text" id="weather-location-name" placeholder="例如：杭州 西湖" maxlength="64" />
+        </div>
+        <div class="weather-coords-row">
+          <div class="field">
+            <label for="weather-latitude">纬度</label>
+            <input type="number" id="weather-latitude" min="-90" max="90" step="any" placeholder="30.25" />
+          </div>
+          <div class="field">
+            <label for="weather-longitude">经度</label>
+            <input type="number" id="weather-longitude" min="-180" max="180" step="any" placeholder="120.16" />
+          </div>
+        </div>
+        <div class="row weather-toggle-row">
+          <span>启用天气服务</span>
+          <label class="switch"><input type="checkbox" id="weather-enabled" aria-label="启用天气服务" checked /><span class="slider"></span></label>
+        </div>
+        <div class="field">
+          <label for="weather-refresh-minutes">自动刷新间隔（分钟）</label>
+          <input type="number" id="weather-refresh-minutes" min="10" max="1440" step="1" value="30" />
+          <p class="field-hint">范围 10–1440 分钟；页面隐藏时暂停刷新</p>
+        </div>
+        <p id="weather-settings-status" class="field-hint weather-settings-status" role="status" aria-live="polite"></p>
+        <div class="btn-row">
+          <button type="submit" class="btn primary" id="weather-save-settings">保存天气设置</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
 
   <div class="toast-container" id="toast-container" role="status" aria-live="polite"></div>
 

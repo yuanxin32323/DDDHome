@@ -25,7 +25,7 @@ test('static whitelist serves app and local PDF runtime, hides database and serv
   assert.match(worker.headers['content-type'], /javascript/);
   for (const route of ['/data/home.sqlite', '/%64ata/home.sqlite', '/.git/config', '/%2egit/config', '/js/../data/home.sqlite',
     '/js/%2e%2e/data/home.sqlite', '/js/%5c..%5cserver.mjs', '/js/', '/scripts/test-server-security.mjs', '/server.mjs',
-    '/server/database.mjs', '/server/ai-service.mjs', '/server/ai-geometry.mjs', '/package.json', '/node_modules/pdfjs-dist/package.json']) {
+    '/server/database.mjs', '/server/ai-service.mjs', '/server/ai-geometry.mjs', '/server/weather-service.mjs', '/package.json', '/node_modules/pdfjs-dist/package.json']) {
     for (const method of ['GET', 'HEAD']) assert.equal((await app.request(route, method)).status, 403, `${method} ${route}`);
   }
 });

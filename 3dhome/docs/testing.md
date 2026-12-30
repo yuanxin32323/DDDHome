@@ -31,6 +31,11 @@
 
 - `npm run test:zone-alarms` 使用模拟 HA、独立 SQLite 与 Chromium 验证区域安防：多源触发及解除、设备移动、手动指定优先、断线与恢复。普通区域归属和安防判定单测包含在 `npm run test:draw`。
 
+- `npm run test:weather-ui` 运行 `scripts/test-weather.mjs`（共 9 个测试，保留原 7 个场景并扩充官方物理移植单测与官方图标/风/日夜浏览器测试），覆盖「仅环境分类右侧天气卡 + 卡片内官方物理/绘制背景动画 + 官方 Meteocons 图标」与现有 API/弹窗契约：
+  - 纯 Node 单测（直接 import `js/weather-physics.js`、`weather-model.js`、`weather-icons.js`）：移植上游 `weather-scene.test.ts` 关键断言（`effectsFor` 白天太阳/夜间星空及固定效果表、`windDrift` m/s/km·h⁻¹/mph 换算与 ±400 上限及非法输入 0、`seededRandom` 可复现、`twinkle` 0.25–0.85、粒子数量按 400px 卡宽缩放且云/雾固定数、雨滴重力加速至终端速度并随风偏移/溅落/小水滴单次反弹后移除/寿命到期清除、冰雹两次弹跳横向踢出后回收、雪花循环与左右风 wrap、云雾随风 wrap、gusts 风向与风速增益、太阳自转、闪电触发/闪白衰减/电弧寿命与无闪电不触发），以及 QWeather→官方 weather state 映射（晴/多云/阴/普通雨/暴雨/雷暴两类/雨夹雪/冰雹/纯雪/雾/风两类）、`validTime` 对当日 `astro` 日出日落的日夜判断（含无 astro 夜间码回退）、官方 Meteocons 文件名映射（含 compact `raindrop/raindrops`）、内嵌 `fill` SMIL 与 `svg-static` 差异与 `idPrefix` 命名空间隔离。
+  - 浏览器 Playwright 交互（模拟 `/api/weather`、隔离内存 SQLite、随机回环端口）：验证主图标为内嵌 Meteocons `fill` SVG（`viewBox 0 0 128 128`、真实 `<animate>`/`<animateTransform>` SMIL 节点、`getCurrentTime()` 前进且 `animationsPaused()===false`）、横条与弹窗小图标全部为无 SMIL 的 `svg-static`、零 `<img>` 外链 SVG 请求；切照明/隐藏时 SMIL 暂停且 `getCurrentTime()` 冻结、回环境恢复，全程零天气 API 增量请求；`current.wind.speed` 经 `windDrift` 进入 `bgAnimation.scene.wind`（含强风 400 px/s 封顶与仅风变原地更新）；晴日白天太阳柔光场景与 `clear-day` 图标、晴夜 `validTime`/astro 判夜后星空与 `clear-night`、多云夜 4 云+星空与 `partly-cloudy-night`、冰雹 `hail` 粒子、暴雨 `pouring`（90/400px 宽缩放雨与终端速度 950）大于普通 `rainy`、`snowy-rainy` 雨雪同场景、`windy`/`windy-exceptional` 阵风粒子与图标 `wind`/`wind-alert`；以及原有背景动画专项（六类像素 hash 两两不同且随时间变化、持久单 canvas 不被 `replaceChildren` 重建、`pendingRafs ≤1`、天气预报弹窗 `#weather-dialog` 打开像素冻结停帧/关闭恢复单循环、快速分类往返 `startCount` 精确增量、`document.hidden` 停启、reduced-motion 下背景 `running=false` 且像素/`frameCount` 静止且 SMIL 暂停静止、DPR=2 backing 与 resize）。
+  - 分类显隐与契约保持原覆盖：静态断言无 `weather-scene.js`、`weather.js` 无 `--weather-deck-top`/rAF/场景引用、`weather-physics.js` 无 DOM 引用、`daylight.js` SHA-256 与原文一致、根目录与 `3dhome/` `THIRD_PARTY_NOTICES.md` 逐字节一致且含 Patrick Kissling/Bas Milius MIT 版权、未新增 Meteocons npm 依赖。Playwright 逐一验证照明、设备、安防、场景栏打开、编辑态、家庭屏隐藏不占布局，切回环境不重复请求；右半区与设备卡/顶部控件/底部导航无重叠；无配置引导、密钥脱敏、点击 7 天预报弹窗、预报不覆盖当前、无 AQI、场景与日照完全不受影响、多视口（1492×1440、390×844、768×1024、1024×768、1440×900 及 DPR=2）与错误态显示，全程 `pageerror` 与外网请求均为空。
+
 - `npm run test:metrics` 覆盖专用设备读数、燃气二元报警优先级与单位校验、跨月账单、图标和净水器主电源隔离。`npm run test:cards` 同时验证角色共享与转移、撤销重做、无主电源时的独立加热和冲洗、拒绝重试、断线恢复、摄像头快照恢复，以及复制设备或楼层后保存重载不再控制原设备。均使用虚构实体，不代表真实 HA 硬件验收。
 
 - `node --test scripts/test-shared-bindings.mjs`：隔离 SQLite 与模拟 HA，覆盖同层共享、转移、冻结、复制、撤销重做、持久化、逐模型拾取、标签与批量控制去重、失败回滚、灯带分布与清理。运行 `node scripts/test-shared-bindings.mjs --screenshots` 可输出 `tmp/shared-lights/` 对照图。
@@ -77,6 +82,7 @@
 |---|---|
 | `npm test` | Node.js 逻辑、存储、几何、楼层、历史、结构、预览触屏与 HA 检查，包含 SQLite、服务端安全、AI 几何和模拟 API 回归；只用内存或临时数据库 |
 | `npm run test:ai` | 墙线修复、墙厚估算、几何校验、家具朝向与占地、单件锁定、保存并发/恢复、墙长双向覆盖和原始/校正朝向评分、分层任务模拟网关，不调用真实 AI |
+| `npm run test:weather` | 和风天气后端：设置校验与密钥掩码、API 主机白名单（HTTPS `*.qweatherapi.com`）、聚合字段过滤与敌意载荷中和、上游失败保留旧数据、启动轮自动刷新（未配置/禁用静默、与手动刷新单轮去重、失败后可手动恢复）、认证/family 只读/Ingress 边界与静态白名单；全部通过注入的模拟网关完成，不请求真实和风服务 |
 | `npm run test:ai:e2e` | 隔离 Node 服务 + 模拟 AI；图片/PDF 原图裁切、整页回退，桌面和平板的分层识别、跳过家具、仅结构、日志、缩放标定、预览校正、断网重试、刷新恢复、浏览器存储为空与原子新增楼层；桌面额外核对柜门箭头、换模型、手动锁定及正式楼层翻转/校正/撤销 |
 | `npm run test:collections` | 模拟 HA 的合集预览控制：点画布合集开左侧群控卡、设备栏无合集列表、成员卡切换、键盘/触摸、混合灯组亮度与原生颜色指令、风量、窗帘、温控、只读成员、离线与部分失败；手机只检查预览，不进入编辑 |
 | `npm run test:collection-editor` | 隔离 SQLite 的桌面、平板模拟触摸：先减后加、搜索与房间筛选、归属转移确认、画布点选和框选、标签拖动回中、切层取消、单步撤销及保存重载。定位专项逐帧核对相机、选择和历史不变，检查标签／图标亮框、重复定位、超时消失及减少动态效果。截图写入系统临时目录 |

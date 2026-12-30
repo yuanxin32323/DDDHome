@@ -7,7 +7,7 @@
   "scripts": {
     "test:ingress": "node scripts/test-ingress.mjs && node --test scripts/test-addon.mjs",
     "release:check": "node scripts/check-release.mjs",
-    "test": "npm run test:logic && npm run test:devices && npm run test:editor && npm run test:floors && npm run test:draw && npm run test:layout && npm run test:ai && npm run test:security && npm run test:metrics && npm run test:structure",
+    "test": "npm run test:logic && npm run test:devices && npm run test:editor && npm run test:floors && npm run test:draw && npm run test:layout && npm run test:ai && npm run test:weather && npm run test:security && npm run test:metrics && npm run test:structure && npm run test:heaters && npm run test:mounts && npm run test:kitchen && npm run test:purifier && npm run test:relay && npm run test:weather-ui",
     "test:logic": "node --test scripts/test-home-logic.mjs scripts/test-label-motion.mjs scripts/test-marker-clusters.mjs scripts/test-device-capabilities.mjs scripts/test-light-color.mjs scripts/test-light-relay.mjs scripts/test-light-balance.mjs scripts/test-angle-normalize.mjs scripts/test-water-heater.mjs scripts/test-view-session.mjs scripts/test-touch-controls.mjs scripts/test-panel-visibility.mjs scripts/test-mobile-a11y.mjs",
     "test:devices": "node --test scripts/test-device-organization.mjs scripts/test-device-organization-history.mjs scripts/test-collection-members.mjs scripts/test-collection-layout.mjs scripts/test-ha-bind.mjs scripts/test-kitchen-roles.mjs",
     "test:metrics": "node --test scripts/test-metric-devices.mjs scripts/test-sensor-icons.mjs scripts/test-metric-power.mjs",
@@ -17,7 +17,9 @@
     "test:layout": "node --test scripts/test-layout-storage.mjs scripts/test-sqlite-api.mjs scripts/test-demo-home.mjs",
     "test:ai": "node --test scripts/test-ai-floor-plan.mjs scripts/test-ai-furniture.mjs scripts/test-ai-repair.mjs scripts/test-ai-wall-profile.mjs scripts/test-ai-plan-alignment.mjs scripts/test-ai-plan-canvas.mjs scripts/test-ai-storage.mjs scripts/test-ai-quality.mjs scripts/test-ai-service.mjs",
     "test:security": "node --test scripts/test-server-security.mjs",
+    "test:weather": "node --test scripts/test-weather-service.mjs",
     "test:structure": "node scripts/check-structure.mjs",
+    "test:weather-ui": "node --test --test-concurrency=1 scripts/test-weather.mjs",
     "probe": "node scripts/probe-entry.mjs",
     "start": "node server.mjs",
     "test:e2e": "node scripts/test-browser-e2e.mjs",

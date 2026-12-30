@@ -130,6 +130,7 @@ import { furnitureDomains, furniturePowerTask } from './furniture-controls.js';
 import { initUiPresentation } from './ui-presentation.js';
 import { tickRoomDeck } from './room-deck.js';
 import { initHomeHub } from './home-hub.js';
+import { initWeather } from './weather.js';
 
 // ---------------------------------------------------------------------------
 // Cross-module hooks
@@ -622,6 +623,7 @@ function duplicateSelection(shareBinding) {
 initEditorShell({ setTool, deselect, showGuide: () => initGuide(true, { replay: true }) });
 initEditorWorkbench({ ha, properties: selectionProperties, select: () => setTool('select'), selectListRecord });
 initAiModeling();
+initWeather();
 document.addEventListener('workspacelayoutchange', requestRender);
 document.addEventListener('workspacelayoutchange', () => {
   syncSelectionActions(true);

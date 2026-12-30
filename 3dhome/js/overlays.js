@@ -985,7 +985,7 @@ export function projectLabels({ cameraOnly = false } = {}) {
     const rect = wrap.getBoundingClientRect();
     const smartChrome = smart ? ', .ui-stage-head, #mode-tabs' : '';
     // Reserve the compact trigger, never the full-screen deck over the scene.
-    const obstacles = [...document.querySelectorAll('.stage > #room-deck, #scene-deck, #room-deck-handle[aria-haspopup], #panel-dock, #editor-library, #view-switcher, #floor-rail, #edit-toolbar, #editor-topbar, #editor-floor-shortcuts, #selection-actions, #gizmo-bubble' + smartChrome)]
+    const obstacles = [...document.querySelectorAll('.stage > #room-deck, #scene-deck, #room-deck-handle[aria-haspopup], #panel-dock, #editor-library, #view-switcher, #floor-rail, #edit-toolbar, #editor-topbar, #editor-floor-shortcuts, #selection-actions, #gizmo-bubble, #weather-panel-card' + smartChrome)]
       .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && !el.closest('details:not([open])'))
       .map(el => { const box = el.getBoundingClientRect(); return { left: box.left - rect.left, right: box.right - rect.left, top: box.top - rect.top, bottom: box.bottom - rect.top }; });
     const compact = window.matchMedia('(max-width: 900px)').matches;

@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LayoutStore, LayoutConflictError } from './server/database.mjs';
 import { AIService, AIError } from './server/ai-service.mjs';
+import { WeatherService, WeatherError } from './server/weather-service.mjs';
 import { attachHaBridge } from './server/ha-bridge.mjs';
 
 export { LayoutStore, LayoutConflictError, validateLayout, EMPTY_LAYOUT } from './server/database.mjs';
@@ -145,6 +146,9 @@ export function createHomeServer(options = {}) {
   try { ai = new AIService({ db: store.db, loadLayout: () => store.loadLayout(), saveLayout: (data, expected) => store.saveLayoutInTransaction(data, expected),
     transaction: callback => store.transaction(callback), requestTimeoutMs: options.requestTimeoutMs }); }
   catch (error) { store.close(); throw error; }
+  let weather;
+  try { weather = new WeatherService({ db: store.db, fetch: options.weatherFetch }); }
+  catch (error) { store.close(); throw error; }
   let closing;
   const server = createServer({ requestTimeout: 30000, headersTimeout: 15000, maxHeaderSize: 16384 }, async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'same-origin');
@@ -155,6 +159,8 @@ export function createHomeServer(options = {}) {
         if (!['GET','HEAD'].includes(method)) throw new HttpError(403, 'Control-only account');
         if (pathname === '/api/layout') return sendJson(req, res, 200, { ...store.loadLayout(), controlOnly: true });
         if (pathname === '/api/preferences') return sendJson(req, res, 200, { guided: true });
+        // Weather results are readable; configuration and manual refresh stay with the admin.
+        if (pathname === '/api/weather') return sendJson(req, res, 200, weather.view());
         if (pathname === '/api/settings') {
           const { haUrl } = store.loadSettings();
           return sendJson(req, res, 200, { haUrl, token: options.familyHaToken || '', autoConnect: !!options.familyHaToken });
@@ -165,6 +171,11 @@ export function createHomeServer(options = {}) {
       if (pathname.startsWith('/api/ai/')) {
         const body = ['POST', 'PUT'].includes(method) ? await readJson(req) : undefined;
         const result = await ai.handle(method === 'HEAD' ? 'GET' : method, pathname, body);
+        sendJson(req, res, result.status, result.body); return;
+      }
+      if (pathname === '/api/weather' || pathname.startsWith('/api/weather/')) {
+        const body = ['POST', 'PUT'].includes(method) ? await readJson(req) : undefined;
+        const result = await weather.handle(method === 'HEAD' ? 'GET' : method, pathname, body);
         sendJson(req, res, result.status, result.body); return;
       }
       if (pathname === '/api/layout') {
@@ -215,6 +226,7 @@ export function createHomeServer(options = {}) {
       if (res.headersSent) { if (!res.destroyed) res.destroy(); return; }
       if (error instanceof LayoutConflictError) sendJson(req, res, 409, { ok: false, error: error.message, layout: store.loadLayout() });
       else if (error instanceof AIError) sendJson(req, res, error.status, { ok: false, error: error.message, code: error.code });
+      else if (error instanceof WeatherError) sendJson(req, res, error.status, { ok: false, error: error.message, code: error.code });
       else if (error instanceof HttpError) sendJson(req, res, error.status, { ok: false, error: error.message });
       else if (error instanceof RangeError) sendJson(req, res, 400, { ok: false, error: error.message.slice(0, 300), code: 'invalid_request' });
       else if (error instanceof TypeError) sendJson(req, res, 400, { ok: false, error: '输入数据格式无效', code: 'invalid_request' });
@@ -228,12 +240,12 @@ export function createHomeServer(options = {}) {
     token: options.supervisorToken,
     connect: options.connectCore,
   });
-  return { server, store, ai, close() {
+  return { server, store, ai, weather, close() {
     closing ||= (async () => {
       const stopped = server.listening ? new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve())) : Promise.resolve();
       if (stopBridge) stopBridge();
       server.closeAllConnections();
-      try { await ai.close(); await stopped; } finally { store.close(); }
+      try { await ai.close(); await weather.close(); await stopped; } finally { store.close(); }
     })();
     return closing;
   } };
