@@ -20,6 +20,20 @@ const groups = [
   { id: 'gas-water-heater', category: 'appliances', type: 'switch', name: '燃气热水器', mount: 'wall', height: 1.6, icon: '♨' },
   { id: 'electric-water-heater', category: 'appliances', type: 'switch', name: '电热水器', mount: 'wall', height: 1.9, icon: '♨' },
   { id: 'vertical-water-heater', category: 'appliances', type: 'switch', name: '立式电热水器', mount: 'wall', height: 1.9, icon: '♨' },
+  // A desk speaker keeps its shell upright; the halo ring on top is an effect
+  // layer element (see appliance-effects.js) so HA can start/stop the light show.
+  // Speakers bind the media_player domain for volume and mute.
+  { id: 'smart-speaker', category: 'appliances', type: 'media_player', name: '智能音箱', mount: 'floor', height: .75, icon: '♪' },
+  // Countertop and floor appliances follow the water purifier's placement rules;
+  // their installation height stays user-editable in the inspector.
+  { id: 'coffee-machine', category: 'appliances', type: 'switch', name: '咖啡机', mount: 'floor', height: 0, icon: '☕' },
+  // A monitor or TV can stand on a desk/cabinet or hang on the wall; the default
+  // height keeps it at tabletop level and the inspector allows any custom one.
+  // Displays bind media_player too: volume, mute and power all live there.
+  { id: 'monitor-tv', category: 'appliances', type: 'media_player', name: '显示器/电视', mount: 'floor', height: .75, icon: '▭' },
+  // Robot vacuums bind the vacuum domain; start/pause/return and fan speed all
+  // live there (see device-capabilities.js). Consumable lives bind separately.
+  { id: 'robot-vacuum', category: 'appliances', type: 'vacuum', name: '扫地机器人', mount: 'floor', height: 0, icon: '◍' },
   { id: 'air-purifier', category: 'appliances', type: 'fan', name: '空气净化器', mount: 'floor', height: 0, icon: '▧' },
   { id: 'exhaust-fan', category: 'appliances', type: 'fan', name: '换气扇', mount: 'ceiling', icon: '✣' },
   { id: 'smart-plug', category: 'appliances', type: 'switch', name: '智能插座', mount: 'wall', height: .3, icon: '⏻' },
@@ -47,6 +61,14 @@ export const DEVICE_MODEL_Y_BOUNDS = Object.freeze({
   // stubs to -.43.
   'gas-water-heater-white': [-.275, .275], 'electric-water-heater-white': [-.255, .175],
   'vertical-water-heater-white': [-.43, .35],
+  // Smart speaker: shell 0～.30 with the halo ring rim reaching .32 on top.
+  'smart-speaker-white': [0, .32],
+  // Coffee machine sits on a counter (base at y=0), topping out at .41.
+  'coffee-machine-white': [0, .41],
+  // Monitor/TV: stand foot rests on y=0, panel tops out at .64 above it.
+  'monitor-tv-white': [0, .64],
+  // Robot vacuum is a flat disc resting on the floor with its LDS turret above.
+  'robot-vacuum-white': [0, .115],
   'exhaust-fan-white': [-.07, 0], 'smart-plug-white': [-.043, .043],
   'electricity-meter-white': [-.057, .052], 'gas-meter-white': [-.057, .057],
   'air-quality-monitor-white': [-.048, .048], 'camera-white': [-.042, .042],
@@ -129,10 +151,12 @@ export function deviceBindingDomains(device) {
   if (device.type === 'switch' && isWaterHeater(device)) return ['water_heater', 'switch', 'input_boolean'];
   if (device.type === 'light') return ['light', 'switch'];
   if (['sensor', 'binary_sensor'].includes(device.type)) return ['sensor', 'binary_sensor'];
-  return ({ switch: ['switch', 'input_boolean'], cover: ['cover'], fan: ['fan'], climate: ['climate'], scene: ['scene', 'script'], camera: ['camera'] })[device.type] || [];
+  return ({ switch: ['switch', 'input_boolean'], cover: ['cover'], fan: ['fan'], climate: ['climate'], scene: ['scene', 'script'], camera: ['camera'], vacuum: ['vacuum'], media_player: ['media_player'] })[device.type] || [];
 }
-export const DEVICE_TYPE_NAMES = { light: '灯光', sensor: '传感器', binary_sensor: '二元传感器', switch: '开关', cover: '窗帘', fan: '风扇', climate: '恒温器', scene: '场景', camera: '摄像头' };
+export const DEVICE_TYPE_NAMES = { light: '灯光', sensor: '传感器', binary_sensor: '二元传感器', switch: '开关', cover: '窗帘', fan: '风扇', climate: '恒温器', scene: '场景', camera: '摄像头', vacuum: '扫地机器人', media_player: '媒体播放器' };
 export const HVAC_MODE_NAMES = { off: '关闭', cool: '制冷', heat: '制热', auto: '自动', dry: '除湿', fan_only: '送风', heat_cool: '自动冷热' };
+// Vacuum states are lifecycle names reported by HA, not on/off levels.
+export const VACUUM_STATE_NAMES = { docked: '回充中', idle: '待机', paused: '暂停', cleaning: '清扫中', returning: '返回中', error: '故障' };
 export function isFloorHeater(device, modes, friendlyName) {
   const name = [device.name, device.entityId, friendlyName].join(' ');
   if (/空调|空調|air[ _-]?con|\bac\b|[._-]ac(?:_|$)/i.test(name)) return false;
@@ -147,7 +171,7 @@ export function climateActivity(mode, action) {
   if (!action) return mode;
   return activeHvacActions.get(action) || null;
 }
-export const DEVICE_TYPE_ICONS = { light: '☀', sensor: '°', binary_sensor: '◉', switch: '⏻', cover: '▥', fan: '✣', climate: '❄', scene: '▷', camera: '⦿' };
+export const DEVICE_TYPE_ICONS = { light: '☀', sensor: '°', binary_sensor: '◉', switch: '⏻', cover: '▥', fan: '✣', climate: '❄', scene: '▷', camera: '⦿', vacuum: '◍', media_player: '♪' };
 
 /** Optional v5 presentation fields are validated without changing the wire format. */
 export function validateDevicePresentation(item) {

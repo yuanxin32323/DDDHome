@@ -59,7 +59,9 @@ function fillRoleSelect(select, entityId) {
   select.replaceChildren(...options);
   select.value = entityId || '';
   attachEntityPicker(select, {
-    emptyLabel: domains.includes('switch') ? '选择开关实体' : '选择传感器实体',
+    emptyLabel: domains.includes('switch') ? '选择开关实体'
+      : domains.includes('button') ? '选择按钮实体'
+        : domains.includes('select') ? '选择选项/传感器实体' : '选择传感器实体',
     isConnected: () => hooks.ha?.status === 'connected',
     getEntities: listEntities,
     getState: id => hooks.ha?.getState(id),
@@ -76,9 +78,11 @@ export function syncMetricBindingsPanel(reset = false) {
   if (!spec) { builtSpecId = null; return; }
   if (builtSpecId !== spec.id) {
     list.replaceChildren(...spec.roles.map(role => roleRow(spec, role)));
-    legend.textContent = spec.auxiliary ? '滤芯绑定' : '计量绑定';
+    legend.textContent = spec.auxiliary ? (spec.bindingLabel || '耗材绑定') : '计量绑定';
     hint.textContent = spec.auxiliary
-      ? '为滤芯 1、2、3 分别选择独立的剩余寿命传感器（%）。电源与风量仍由上方设备绑定中的风扇（fan）实体控制。'
+      ? spec.slots?.includes('filter')
+        ? `为${spec.roles.map(role => role.label).join('、')}分别选择独立的剩余寿命传感器（%）。主电源与常用控制仍由上方设备绑定中的实体控制。`
+        : `为${spec.roles.map(role => role.label).join('、')}分别选择独立的 HA 实体。主电源、音量与静音仍由上方设备绑定中的实体控制。`
       : '为每个指标选择一个 HA 传感器；主指标同时作为设备绑定显示。';
     builtSpecId = spec.id;
   }

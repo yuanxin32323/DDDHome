@@ -29,6 +29,10 @@ const dimensions = {
   'gas-water-heater-white': '墙装 · 宽 42 × 高 55 cm · 顶部排烟管',
   'electric-water-heater-white': '壁挂扁桶 · 宽 80 × 高 45 × 厚 29 cm',
   'vertical-water-heater-white': '墙装 · 直径 42 × 高 86 cm · 储水式',
+  'smart-speaker-white': '桌面 · 直径 18 × 高 32 cm · 顶部幻彩灯环',
+  'coffee-machine-white': '台面/落地 · 宽 25 × 深 34 × 高 41 cm',
+  'monitor-tv-white': '显示器/电视 · 宽 96 × 高 64 cm · 可桌放或壁挂',
+  'robot-vacuum-white': '落地 · 直径 35 × 高 12 cm（含 LDS 塔）· LDS 导航',
 };
 function deviceGroup({ groupId, groupName, id, type, name, variant }) {
   const model = { type, modelId: id, name, label: variant, detail: dimensions[id] };
@@ -73,6 +77,10 @@ const whiteThumbnails = {
   'gas-water-heater-white': '<rect x="38" y="4" width="20" height="7" rx="3" fill="#c3d0dc"/><rect x="31" y="9" width="34" height="50" rx="6" fill="#e2e8ee"/><rect x="26" y="12" width="38" height="44" rx="5"/><rect x="34" y="17" width="22" height="9" rx="2" fill="#8e9fb1"/><path d="M38 21.5h6m3 0h8" stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round"/><path d="M34 47h22" stroke="#b4c2cf" stroke-width="2.6" stroke-linecap="round"/><circle cx="58" cy="47" r="2.4" fill="#f8fafc"/>',
   'electric-water-heater-white': '<rect x="10" y="21" width="76" height="24" rx="10" fill="#e2e8ee"/><path d="M13 25q-4 8 0 16M79 25q4 8 0 16" stroke="#c3d0dc" stroke-width="2.2" fill="none"/><rect x="39" y="28" width="18" height="7" rx="3" fill="#b4c2cf"/><path d="M48 45v9" stroke="#8e9fb1" stroke-width="3" stroke-linecap="round"/>',
   'vertical-water-heater-white': '<rect x="37" y="6" width="22" height="46" rx="11" fill="#e2e8ee"/><path d="M38 14q10-5 20 0M38 44q10 5 20 0" stroke="#c3d0dc" stroke-width="2.2" fill="none"/><rect x="40" y="36" width="16" height="7" rx="3" fill="#b4c2cf"/><path d="M42 52v6m12-6v6" stroke="#8e9fb1" stroke-width="3" stroke-linecap="round"/>',
+  'smart-speaker-white': '<ellipse cx="48" cy="56" rx="17" ry="4.5" fill="#c3d0dc"/><rect x="33" y="16" width="30" height="40" rx="12" fill="#e2e8ee"/><path d="M36 26h24M36 32h24M36 38h24M36 44h24" stroke="#c3d0dc" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="48" cy="17" rx="15" ry="5" fill="#b4c2cf"/><ellipse cx="48" cy="16" rx="11" ry="3.4" fill="none" stroke="#f8fafc" stroke-width="2"/>',
+  'coffee-machine-white': '<rect x="30" y="10" width="36" height="46" rx="7" fill="#e2e8ee"/><rect x="26" y="13" width="36" height="40" rx="6"/><rect x="33" y="18" width="22" height="12" rx="3" fill="#8e9fb1"/><path d="M44 30v6m-5 3h10" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/><rect x="34" y="42" width="20" height="4" rx="2" fill="#b4c2cf"/><path d="M40 50h8v4a4 4 0 0 1-8 0Z" fill="#f8fafc"/><rect x="28" y="56" width="32" height="4" rx="2" fill="#c3d0dc"/>',
+  'monitor-tv-white': '<rect x="10" y="12" width="76" height="44" rx="5" fill="#e2e8ee"/><rect x="7" y="9" width="76" height="42" rx="4"/><rect x="13" y="15" width="64" height="30" rx="2" fill="#b4c2cf"/><path d="M41 51v8m-9 2h18" stroke="#8e9fb1" stroke-width="3" stroke-linecap="round"/>',
+  'robot-vacuum-white': '<ellipse cx="48" cy="40" rx="30" ry="12" fill="#c3d0dc"/><path d="M18 36a30 12 0 0 1 60 0v4a30 12 0 0 1-60 0Z" fill="#b4c2cf"/><ellipse cx="48" cy="36" rx="30" ry="12" fill="#e2e8ee"/><circle cx="48" cy="30" r="7" fill="#8e9fb1"/><circle cx="48" cy="30" r="3.4" fill="#f8fafc"/>',
 };
 
 export function deviceThumbnail(template) {

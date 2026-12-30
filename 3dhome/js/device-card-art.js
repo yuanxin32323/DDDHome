@@ -92,6 +92,53 @@ drawings['vertical-water-heater'] = `
   <rect x="132" y="128" width="36" height="20" rx="7" fill="url(#@dark)"/>
   <path d="M141 138h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`;
 
+// A desk speaker: fabric-wrapped shell with the halo light ring on top. The
+// ring group follows --lamp-glow so the card dims it together with power state,
+// mirroring how the 3D effect layer starts and stops the colour cycle.
+drawings['smart-speaker'] = `
+  <rect x="106" y="52" width="88" height="140" rx="30" fill="url(#@metal)"/>
+  <rect x="106" y="44" width="88" height="140" rx="29" fill="url(#@shell)" stroke="#ebf3ff"/>
+  <path d="M118 70h64M118 84h64M118 98h64M118 112h64M118 126h64M118 140h64M118 154h64" stroke="#7e97b3" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>
+  <ellipse cx="150" cy="48" rx="44" ry="12" fill="url(#@dark)" stroke="url(#@edge)" stroke-width="2"/>
+  <g class="lamp-radiance">
+    <ellipse cx="150" cy="46" rx="38" ry="9.5" fill="none" stroke="currentColor" stroke-width="5" opacity=".9"/>
+    <ellipse cx="150" cy="46" rx="27" ry="6.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+  </g>
+  <path d="M138 168h24" stroke="#536b85" stroke-width="3" stroke-linecap="round"/>`;
+
+drawings['coffee-machine'] = `
+  <rect x="96" y="34" width="108" height="150" rx="18" fill="url(#@metal)"/>
+  <rect x="96" y="26" width="108" height="150" rx="17" fill="url(#@shell)" stroke="#ebf3ff"/>
+  <rect x="108" y="40" width="84" height="46" rx="10" fill="url(#@dark)" stroke="url(#@edge)" stroke-width="2"/>
+  <circle cx="150" cy="63" r="15" fill="#0a1826" stroke="url(#@edge)" stroke-width="2"/>
+  <path d="M150 52v11m8-7-8 7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  <rect x="126" y="96" width="48" height="14" rx="6" fill="url(#@dark)"/>
+  <path d="M150 110v14" stroke="url(#@metal)" stroke-width="7" stroke-linecap="round"/>
+  <rect x="122" y="140" width="56" height="10" rx="4" fill="url(#@dark)"/>
+  <path d="M138 128h24v12a12 12 0 0 1-24 0Z" fill="url(#@shell)" stroke="#7e97b3" stroke-width="2"/>
+  <path class="lamp-radiance" d="M144 122q6-8 12 0" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <rect x="104" y="176" width="92" height="12" rx="5" fill="url(#@metal)"/>`;
+
+drawings['monitor-tv'] = `
+  <rect x="42" y="30" width="216" height="132" rx="12" fill="url(#@metal)"/>
+  <rect x="42" y="24" width="216" height="130" rx="11" fill="url(#@shell)" stroke="#ebf3ff"/>
+  <rect x="52" y="34" width="196" height="110" rx="6" fill="url(#@dark)"/>
+  <path d="M60 42h180v94H60Z" fill="#0b1c2e"/>
+  <path class="lamp-radiance" d="M74 122q30-52 62-30t44-26 46 20" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>
+  <path d="M138 156h24v22h-24Z" fill="url(#@metal)"/>
+  <rect x="106" y="178" width="88" height="10" rx="5" fill="url(#@metal)"/>`;
+
+drawings['robot-vacuum'] = `
+  <ellipse cx="150" cy="150" rx="98" ry="34" fill="url(#@shadow)" opacity=".6"/>
+  <path d="M52 128a98 34 0 0 1 196 0v14a98 34 0 0 1-196 0Z" fill="url(#@metal)"/>
+  <ellipse cx="150" cy="128" rx="98" ry="34" fill="url(#@shell)" stroke="#ebf3ff" stroke-width="2"/>
+  <ellipse cx="150" cy="126" rx="78" ry="26" fill="none" stroke="#7e97b3" stroke-width="2.4" opacity=".55"/>
+  <circle cx="150" cy="112" r="22" fill="url(#@dark)" stroke="url(#@edge)" stroke-width="2.4"/>
+  <circle cx="150" cy="112" r="12" fill="#0a1826"/>
+  <path class="lamp-radiance" d="M150 104v8m6-6-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M96 148h20m68 0h20" stroke="#7e97b3" stroke-width="3" stroke-linecap="round" opacity=".6"/>`;
+
+
 drawings.switch = `
   <rect x="81" y="26" width="138" height="174" rx="26" fill="url(#@metal)"/>
   <rect x="81" y="20" width="138" height="172" rx="24" fill="url(#@shell)" stroke="#ebf3ff"/>

@@ -12,10 +12,20 @@ const currencyRole = (key, label) => ({ key, label, format: 'currency', unit: '�
 const readingRole = (key, label, unit = '') => ({ key, label, unit });
 // Filter slots follow the Midea filter/life/maxlife numbering; only bound
 // slots render, so a two-filter machine never shows empty slots.
-const filterRole = n => ({ key: `filter${n}`, label: `滤芯 ${n}`, unit: '%', slot: 'filter' });
+const filterRole = (n, label) => ({ key: `filter${n}`, label: label || `滤芯 ${n}`, unit: '%', slot: 'filter' });
+// Consumable lives share the filter slot machinery (percent bars, caution and
+// alarm thresholds); only the wording differs. Robot vacuums call them 主刷 /
+// 边刷 / 滤网 instead of 滤芯.
+const consumableRole = (n, label) => filterRole(n, label);
 const switchRole = (key, label, control = false) => ({ key, label, unit: '', raw: true,
   domains: Object.freeze(['switch']), ...(control && { control }) });
 const binaryRole = (key, label) => ({ key, label, unit: '', raw: true, domains: Object.freeze(['binary_sensor']) });
+// Momentary buttons (e.g. a voice assistant's one-shot wake trigger) have no
+// on/off state to mirror: the card offers a trigger button instead of a toggle.
+const buttonRole = (key, label) => ({ key, label, unit: '', raw: true, momentary: true,
+  domains: Object.freeze(['button']), control: true });
+const selectRole = (key, label) => ({ key, label, unit: '', raw: true,
+  domains: Object.freeze(['select', 'sensor']) });
 
 export const METRIC_DEVICE_SPECS = Object.freeze({
   'electricity-meter': Object.freeze({
@@ -143,6 +153,76 @@ export const METRIC_DEVICE_SPECS = Object.freeze({
     slots: Object.freeze(['filter']),
     roles: Object.freeze([filterRole(1), filterRole(2), filterRole(3)]),
   }),
+  // Robot vacuums keep their classic vacuum entityId for start / pause and fan
+  // speed; consumable lives (main brush, side brush, HEPA) attach separately.
+  'robot-vacuum': Object.freeze({
+    id: 'robot-vacuum',
+    modelId: 'robot-vacuum-white',
+    shortTitle: '扫地机',
+    cardTitle: '扫地机器人',
+    auxiliary: true,
+    consumablesLabel: '耗材寿命',
+    primary: Object.freeze([]),
+    compact: Object.freeze([]),
+    slots: Object.freeze(['filter']),
+    roles: Object.freeze([consumableRole(1, '主刷'), consumableRole(2, '边刷'), consumableRole(3, '滤网')]),
+  }),
+  // Speakers bind the media_player domain for power, volume and mute; the top
+  // halo reads an independent light-effect switch when one is bound, falling
+  // back to the media playback state. Wake is a one-shot button entity.
+  'smart-speaker': Object.freeze({
+    id: 'smart-speaker',
+    modelId: 'smart-speaker-white',
+    shortTitle: '智能音箱',
+    cardTitle: '智能音箱',
+    auxiliary: true,
+    bindingLabel: '附加绑定',
+    primary: Object.freeze([]),
+    compact: Object.freeze([]),
+    controls: Object.freeze([{ key: 'wake', label: '单次唤醒' }]),
+    roles: Object.freeze([
+      switchRole('lightEffect', '光效开关', true),
+      buttonRole('wake', '单次唤醒'),
+      readingRole('volume', '音量', '%'),
+    ]),
+  }),
+  'monitor-tv': Object.freeze({
+    id: 'monitor-tv',
+    modelId: 'monitor-tv-white',
+    shortTitle: '显示器/电视',
+    cardTitle: '显示器/电视',
+    auxiliary: true,
+    bindingLabel: '附加绑定',
+    primary: Object.freeze([]),
+    compact: Object.freeze([]),
+    controls: Object.freeze([{ key: 'ambientLight', label: '氛围灯效', onLabel: '关闭灯效' }]),
+    roles: Object.freeze([
+      selectRole('inputSource', '输入源'),
+      switchRole('ambientLight', '氛围灯效', true),
+    ]),
+  }),
+  // Coffee makers bind their main power to a switch entity; water/bean levels,
+  // brewing, cartridge life and descaling alarms attach as separate roles.
+  'coffee-machine': Object.freeze({
+    id: 'coffee-machine',
+    modelId: 'coffee-machine-white',
+    shortTitle: '咖啡机',
+    cardTitle: '咖啡机',
+    auxiliary: true,
+    bindingLabel: '耗材与状态绑定',
+    consumablesLabel: '耗材余量',
+    primary: Object.freeze([]),
+    compact: Object.freeze([]),
+    slots: Object.freeze(['filter']),
+    controls: Object.freeze([{ key: 'brew', label: '冲泡', onLabel: '停止冲泡' }]),
+    roles: Object.freeze([
+      switchRole('brew', '冲泡', true),
+      readingRole('water', '水箱', '%'),
+      readingRole('beans', '豆仓', '%'),
+      filterRole(1, '滤芯'),
+      binaryRole('descale', '除垢提醒'),
+    ]),
+  }),
 });
 
 export function metricSpecFor(device) {
@@ -228,6 +308,8 @@ const ROLE_STATE_LABELS = {
   power: { on: '开启', off: '关闭' },
   wash: { on: '冲洗中', off: '停止' },
   heating: { on: '加热中', off: '停止' },
+  brew: { on: '冲泡中', off: '停止' },
+  descale: { on: '需除垢', off: '正常' },
 };
 function stateLabel(role, reading) {
   const state = String(reading.entity.state).trim();
@@ -607,11 +689,23 @@ function attachRichSections(spec, view) {
   view.filters = [];
   if (spec.auxiliary) {
     view.filters = filterItems(spec, readings);
-    const lowest = view.filters.filter(item => item.value != null).sort((a, b) => a.value - b.value)[0];
-    view.primary = lowest ? { label: '最低滤芯寿命', value: lowest.value, text: lowest.text, unit: '%' }
-      : { label: '滤芯寿命', value: null, text: '—', unit: '' };
-    view.grade = lowest ? { id: lowest.level, label: WATER_PURIFIER_GRADE_LABELS[lowest.level],
-      basis: `${lowest.label} ${lowest.text}` } : { id: 'unknown', label: WATER_PURIFIER_GRADE_LABELS.unknown, basis: '' };
+    if (spec.slots?.includes('filter')) {
+      const consumablesLabel = spec.consumablesLabel || '滤芯寿命';
+      const lowest = view.filters.filter(item => item.value != null).sort((a, b) => a.value - b.value)[0];
+      view.primary = lowest ? { label: `最低${consumablesLabel}`, value: lowest.value, text: lowest.text, unit: '%' }
+        : { label: consumablesLabel, value: null, text: '—', unit: '' };
+      view.grade = lowest ? { id: lowest.level, label: WATER_PURIFIER_GRADE_LABELS[lowest.level],
+        basis: `${lowest.label} ${lowest.text}` } : { id: 'unknown', label: WATER_PURIFIER_GRADE_LABELS.unknown, basis: '' };
+    } else {
+      // Non-consumable auxiliary specs (speakers, displays) only show bound
+      // companion readings and controls; they have no cartridge grade to rate.
+      view.grade = null;
+    }
+    view.metaRows = spec.roles
+      .filter(role => role.slot !== 'filter' && !role.control && readings[role.key]?.status !== 'unbound')
+      .map(role => readings[role.key].status === 'ok'
+        ? { key: role.key, label: role.label, text: readings[role.key].text }
+        : { key: role.key, label: role.label, text: roleStatusText[readings[role.key].status] || '—', muted: true });
     view.aux = [];
     view.details = [];
     return view;
@@ -703,7 +797,7 @@ export function computeMetricView(device, getState) {
   view.spec = spec;
   view.boundCount = Object.keys(bindings).length;
   view.knownCount = statuses.filter(reading => reading.status && reading.status !== 'unbound' && reading.status !== 'missing').length;
-  view.ok = view.primary.value != null || (view.primary.text != null && view.primary.text !== '—');
+  view.ok = view.primary?.value != null || (view.primary?.text != null && view.primary.text !== '—');
   return view;
 }
 

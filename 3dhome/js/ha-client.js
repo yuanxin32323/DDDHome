@@ -454,6 +454,26 @@ export function applyHaStateToDevice(dev, state) {
     dev.on = state.state === "on";
     if (attrs.percentage != null) dev.brightness = Math.round(Number(attrs.percentage));
     if (attrs.friendly_name && !dev.nameLocked) dev.name = attrs.friendly_name;
+  } else if (domain === "vacuum") {
+    // Vacuum states are lifecycle names. Keep the raw state for the card, and
+    // mirror cleaning activity onto on/brightness so generic controls work.
+    const running = ["cleaning", "returning"].includes(state.state);
+    dev.on = running;
+    dev.stateText = state.state;
+    if (attrs.fan_speed != null) dev.brightness = Math.round(Number(attrs.fan_speed));
+    else if (!running && state.state === "docked") dev.brightness = 0;
+    if (Number.isFinite(attrs.battery_level)) dev.unit = "%";
+    if (attrs.friendly_name && !dev.nameLocked) dev.name = attrs.friendly_name;
+  } else if (domain === "media_player") {
+    // Media players keep their own playback state. Mirror volume onto the
+    // shared brightness rail and mute beside it so generic controls work.
+    const playing = ["on", "playing"].includes(state.state);
+    dev.on = playing || state.state === "paused";
+    dev.stateText = state.state;
+    if (attrs.volume_level != null) dev.brightness = Math.round(Math.min(100, Math.max(0, Number(attrs.volume_level) * 100)));
+    else if (state.state === "off") dev.brightness = 0;
+    dev.muted = attrs.is_volume_muted === true || state.state === "off";
+    if (attrs.friendly_name && !dev.nameLocked) dev.name = attrs.friendly_name;
   } else if (domain === "sensor") {
     dev.stateText = state.state;
     dev.unit = attrs.unit_of_measurement || "";
@@ -522,6 +542,8 @@ export function deviceTypeFromEntity(entityId) {
   if (domain === "cover") return "cover";
   if (domain === "fan") return "fan";
   if (domain === 'climate') return 'climate';
+  if (domain === 'vacuum') return 'vacuum';
+  if (domain === 'media_player') return 'media_player';
   if (domain === "scene" || domain === 'script') return "scene";
   if (domain === 'camera') return 'camera';
   return "switch";

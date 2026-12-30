@@ -46,7 +46,7 @@ import { DEVICE_PLACEHOLDER_SIZE, markerPositions, isPlanDeviceLayout, tickPlanL
 import { currentDeviceRecords } from './device-runtime.js';
 import { AREA_FILL_COLOR, AREA_FILL_TRANSPARENCY, areaFillOverrides, assignDeviceArea, captureAreas, hasBoundary, followsPosition } from './areas.js';
 import { polygonArea } from './draw-geom.js';
-import { climateActivity, deviceModel, isWaterHeater, labelSettings, HVAC_MODE_NAMES, DEVICE_TYPE_NAMES } from './device-presentation.js';
+import { climateActivity, deviceModel, isWaterHeater, labelSettings, HVAC_MODE_NAMES, DEVICE_TYPE_NAMES, VACUUM_STATE_NAMES } from './device-presentation.js';
 import { hasHaBinding, metricLabelValue, metricSpecFor } from './metric-device.js';
 import { previewLabelStyle, paintLabelContent, labelCenter, measureSmartLabel, placeLeaderFace } from './label-style.js';
 import { createSmartLabels } from './smart-labels.js';
@@ -269,6 +269,11 @@ export function formatLabel(dev) {
   if (dev.type === 'scene') return { name: dev.name || '场景', value: dev.stateText === '已激活' ? '已激活' : '场景', on: false };
   if (dev.type === 'cover') return { name: dev.name || '窗帘', value: `${Math.round(dev.brightness ?? 0)}%`, on: (dev.brightness ?? 0) > 0 };
   if (dev.type === 'fan') return { name: dev.name || '风扇', value: dev.on ? `${Math.round(dev.brightness ?? 0)}%` : '关', on: !!dev.on };
+  if (dev.type === 'vacuum') {
+    const state = VACUUM_STATE_NAMES[dev.stateText] || (dev.on ? '清扫中' : '待机');
+    const speed = dev.brightness > 0 ? ` · ${Math.round(dev.brightness)}%` : '';
+    return { name: dev.name || DEVICE_TYPE_NAMES.vacuum, value: state + speed, on: !!dev.on };
+  }
   if (dev.type === 'climate') {
     const action = dev.entityId && getHvacAction(dev.entityId);
     const active = dev.on && !!climateActivity(dev.hvacMode, action);

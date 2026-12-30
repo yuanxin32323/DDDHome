@@ -9,6 +9,12 @@ const FAN = { speed: 1, oscillate: 2, direction: 4, preset: 8, off: 16, on: 32 }
 const COVER = { open: 1, close: 2, position: 4, stop: 8, tiltOpen: 16, tiltClose: 32, tiltStop: 64, tiltPosition: 128 };
 const COVER_SPEED = 256;
 const WATER_HEATER = { temperature: 1, onOff: 8 };
+// HA's VacuumEntityFeature bits. start/pause/stop are the lifecycle trio;
+// fan speed is a percentage service shared with the generic brightness rail.
+const VACUUM = { pause: 1, stop: 2, returnHome: 4, fanSpeed: 8, map: 16, locate: 128, start: 256 };
+// HA's MediaPlayerEntityFeature bits. Volume rides the shared brightness rail;
+// mute is a plain boolean beside it. PLAY_MEDIA / TURN_ON_* stay out of scope.
+const MEDIA_PLAYER = { turnOn: 32, turnOff: 16, volumeSet: 4, volumeMute: 8 };
 const choices = values => Array.isArray(values) ? [...new Set(values.filter(v => typeof v === 'string' && v.trim()))] : [];
 const within = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
 const numberOr = (value, fallback) => Number.isFinite(value) ? value : fallback;
@@ -37,7 +43,7 @@ export function deviceCapabilities(dev, entity = null) {
   const features = featureMask(attrs);
   const type = dev.type;
   const caps = {
-    power: ['light', 'switch'].includes(type),
+    power: ['light', 'switch', 'media_player'].includes(type),
     temperature: false, hvacModes: [], speed: false,
     activate: type === 'scene',
     brightness: false, kelvin: false,
@@ -83,6 +89,44 @@ export function deviceCapabilities(dev, entity = null) {
     caps.oscillate = !!(features & FAN.oscillate);
     caps.direction = !!(features & FAN.direction);
     caps.presetModes = features & (FAN.speed | FAN.preset) ? choices(attrs.preset_modes) : [];
+  } else if (type === 'vacuum') {
+    // Vacuum states are lifecycle names, not on/off. The power toggle stays a
+    // plain start/pause pair; return-to-base and locate get their own buttons.
+    caps.vacuum = true;
+    const state = local ? null : entity?.state;
+    const running = ['cleaning', 'returning'].includes(state);
+    const paused = state === 'paused';
+    caps.power = !running && !!(features & (VACUUM.start | VACUUM.pause));
+    caps.turnOn = !running && !!caps.power;
+    caps.turnOff = !paused && !!(features & VACUUM.pause);
+    caps.speed = local || !!(features & VACUUM.fanSpeed);
+    const docked = ['docked', 'idle', null].includes(state);
+    caps.vacuumActions = {
+      pause: paused && !!caps.power,
+      stop: !docked && (local || !!(features & VACUUM.stop)),
+      returnHome: !running && (local || !!(features & VACUUM.returnHome)),
+      locate: local || !!(features & VACUUM.locate),
+    };
+  } else if (type === 'media_player') {
+    // Media players keep their own power semantics: state is playing / paused /
+    // idle / off. Volume rides the shared brightness rail; mute sits beside it.
+    caps.mediaPlayer = true;
+    const state = local ? null : entity?.state;
+    const onState = ['on', 'playing', 'paused'].includes(state);
+    caps.turnOn = local || !!(features & MEDIA_PLAYER.turnOn) || onState;
+    caps.turnOff = local || !!(features & MEDIA_PLAYER.turnOff) || state === 'off';
+    caps.power = caps.turnOn && caps.turnOff;
+    caps.speed = local || !!(features & MEDIA_PLAYER.volumeSet);
+    caps.mute = local || !!(features & MEDIA_PLAYER.volumeMute) || Number.isFinite(attrs.volume_level);
+    // Live mirror fields only: the panel reads them, controlDevice never writes.
+    if (!local) {
+      const volume = Number(attrs.volume_level);
+      caps.volumeLevel = Number.isFinite(volume) ? Math.round(Math.min(100, Math.max(0, volume * 100))) : null;
+      caps.muted = attrs.is_volume_muted === true || state === 'off';
+    } else {
+      caps.volumeLevel = null;
+      caps.muted = false;
+    }
   } else if (type === 'climate') {
     const hvac = local ? (isFloorHeater(dev) ? ['off', 'heat'] : ['off', 'cool', 'heat', 'auto']) : choices(attrs.hvac_modes);
     caps.hvacModes = caps.modes = hvac;
@@ -136,6 +180,36 @@ export function extraService(dev, entity, key, value) {
   }
   const domain = dev.type;
   const call = (service, data = {}) => ({ domain, service, data });
+  if (domain === 'vacuum') {
+    // Lifecycle commands are one-shot: never forward an arbitrary key.
+    if (key === 'power' && typeof value === 'boolean' && caps.power) return call(value ? 'start' : 'pause');
+    for (const action of ['pause', 'stop', 'returnHome', 'locate']) {
+      if (key !== action || !caps.vacuumActions[action]) continue;
+      const service = action === 'returnHome' ? 'return_to_base' : action;
+      return call(service);
+    }
+    // Fan speed rides the generic 0-100 rail like fan percentage.
+    if (key === 'speed' && caps.speed && within(value, 1, 100)) {
+      return call(entity.state === 'docked' || entity.state === 'idle' ? 'start' : 'set_fan_speed',
+        { percentage: Math.round(value) });
+    }
+    return null;
+  }
+  if (domain === 'media_player') {
+    // Volume and mute are the only writable media fields here. Power maps to
+    // turn_on / turn_off, never to media playback commands.
+    if (key === 'power' && typeof value === 'boolean' && (value ? caps.turnOn : caps.turnOff)) {
+      return call(value ? 'turn_on' : 'turn_off');
+    }
+    if (key === 'speed' && caps.speed && within(value, 0, 100)) {
+      // Volume is a 0..1 float in HA; the shared rail carries percentages.
+      return call('volume_set', { volume_level: Math.round(value) / 100 });
+    }
+    if (key === 'muted' && caps.mute && typeof value === 'boolean') {
+      return call(value ? 'volume_mute' : 'volume_unmute');
+    }
+    return null;
+  }
   if (domain === 'cover') {
     if (['open', 'close', 'position'].includes(key) && caps[key]) {
       const data = {};

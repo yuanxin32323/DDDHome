@@ -11,6 +11,8 @@ import { fanRunningFromHa, fanSpeedRatioFromHa } from './home-logic.js';
 import { createFloorHeating } from './floor-heating.js';
 import { createAirflow, createVerticalAirflow } from './airflow.js';
 import { createPowerIndicator, hasPower } from './power-feedback.js';
+import { createHaloRing, paintHaloRing } from './speaker-halo.js';
+import { metricBindingsOf } from './metric-device.js';
 
 // Effects are siblings of the live scene, never part of the editable model.
 // This keeps its bounds, shared materials, hit tests and saved data intact.
@@ -29,7 +31,16 @@ function attach(obj, base, mode) {
   const power = mode === 'power';
   let paint;
   if (power) paint = createPowerIndicator(group, base);
-  else if (obj.userData.kind === 'device') {
+  else if (mode === 'halo') {
+    group.add(createHaloRing());
+    // The hue phase advances with elapsed time while the speaker runs; freezing
+    // it under prefers-reduced-motion keeps a steady glow instead of a cycle.
+    let phase = 0;
+    paint = (dt, _, speed, strength, still) => {
+      if (!still) phase += dt * (.25 + .75 * Math.min(1, speed));
+      paintHaloRing(group.children[0], phase, strength);
+    };
+  } else if (obj.userData.kind === 'device') {
     const exhaust = base === 'exhaust-fan';
     const room = exhaust ? obj.position.y : (state.floorHeight ?? WALL_H) - obj.position.y;
     paint = createVerticalAirflow(group, exhaust, room / obj.scale.y);
@@ -104,10 +115,27 @@ export function tickApplianceEffects(dt, ha, ready) {
     if (mode) activate(obj, base, mode, data.fanSpeed ?? 1);
   }
   for (const device of state.devices) {
-    if (device.type !== 'fan' || !device.modelId || device.modelHidden) continue;
+    if (!device.modelId || device.modelHidden) continue;
     const obj = getDeviceModel(device.id);
     if (!obj?.visible || obj.userData.modelHidden || obj.parent !== furnitureGroup) continue;
     const base = deviceModel(obj.userData.modelId)?.groupId;
+    if (base === 'smart-speaker') {
+      // A bound light-effect switch drives the halo directly; without one it
+      // mirrors the speaker's media state. No service call is issued from here.
+      // Media players keep their own state names, so hasPower() (switch-only)
+      // cannot be reused.
+      const effectId = metricBindingsOf(device).lightEffect;
+      let lit;
+      if (effectId?.startsWith('switch.') && ha.ready && ha.status === 'connected') {
+        lit = ha.getState(effectId)?.state === 'on';
+      } else if (device.type === 'media_player' && !device.haUnavailable && !!device.entityId) {
+        lit = ha.ready && ha.status === 'connected'
+          && ['on', 'playing', 'paused'].includes(ha.getState(device.entityId)?.state);
+      } else lit = !device.entityId && device.on;
+      if (lit) activate(obj, base, 'halo', 1);
+      continue;
+    }
+    if (device.type !== 'fan') continue;
     if (base !== 'air-purifier' && base !== 'exhaust-fan') continue;
     const speed = deviceFanSpeed(device, ha);
     if (speed > 0) activate(obj, base, base, speed);
@@ -127,6 +155,8 @@ export function tickApplianceEffects(dt, ha, ready) {
     const strength = THREE.MathUtils.smoothstep(effect.progress, 0, 1);
     if (power) effect.paint(strength);
     else effect.paint(dt, group.userData.mode, effect.speed, strength, still);
+    // Any non-power effect (airflow, halo) repaints every frame while it glows,
+    // because its look keeps advancing even when progress has settled.
     if (progress !== effect.progress || (!power && !still)) changed = true;
   }
   return changed || count !== root.children.length;

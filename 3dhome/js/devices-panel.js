@@ -132,6 +132,12 @@ function syncControlUi(dev) {
   row('brightness-row', !state.editMode && (caps.brightness || caps.position || caps.speed));
   row('kelvin-row', !state.editMode && caps.kelvin);
   row('cover-actions', !state.editMode && (caps.open || caps.close || caps.stop));
+  row('vacuum-actions', !state.editMode && !!(caps.vacuumActions?.returnHome || caps.vacuumActions?.locate));
+  row('media-mute-row', !state.editMode && !!caps.mute);
+  if ($('media-mute')) {
+    $('media-mute').checked = !!dev.muted;
+    $('media-mute').disabled = !enabled || !caps.mute;
+  }
   row('scene-actions', !state.editMode && caps.activate);
   row('device-climate-controls', !state.editMode && (caps.temperature || caps.hvacModes.length));
   if ($('device-climate-mode')) {
@@ -155,11 +161,15 @@ function syncControlUi(dev) {
     const button = $(`cover-${action}`);
     if (button) { button.hidden = !caps[action]; button.disabled = !enabled; }
   }
+  for (const [id, action] of [['vacuum-return', 'returnHome'], ['vacuum-locate', 'locate']]) {
+    const button = $(id);
+    if (button) { button.hidden = !caps.vacuumActions?.[action]; button.disabled = !enabled; }
+  }
   $('toggle-power').disabled = !enabled || !caps.power;
   $('brightness').disabled = !enabled || !(caps.brightness || caps.position || caps.speed);
   $('brightness').step = caps.sliderStep || 1;
   $('kelvin').disabled = !enabled || !caps.kelvin;
-  $('brightness').setAttribute('aria-label', caps.position ? '开度' : caps.speed ? '转速' : '亮度');
+  $('brightness').setAttribute('aria-label', caps.vacuum ? '吸力' : caps.mediaPlayer ? '音量' : caps.position ? '开度' : caps.speed ? '转速' : '亮度');
   const { minKelvin: min, maxKelvin: max } = caps;
   Object.assign($('kelvin'), { min, max, step: dev.entityId ? 1 : 50 });
   if (caps.kelvin) {
@@ -308,7 +318,10 @@ export function openPanel(id, { returnToCatalog = false, refreshOnly = false, re
   const bindingField = $("entity-select")?.closest(".field");
   if (bindingField) bindingField.hidden = !state.editMode || (!!metric && !metric.auxiliary);
   if ($("power-row")) $("power-row").style.display = isSensor || isBinary ? "none" : "";
-  if ($("brightness-row")) $("brightness-row").style.display = isLight ? "" : "none";
+  // Vacuum rides the shared brightness rail as its suction level, media players
+  // reuse it as the volume slider.
+  const showLevelRow = isLight || dev.type === 'vacuum' || dev.type === 'media_player';
+  if ($("brightness-row")) $("brightness-row").style.display = showLevelRow ? "" : "none";
   if ($("kelvin-row")) $("kelvin-row").style.display = isLight ? "" : "none";
   if ($("sensor-row")) {
     $("sensor-row").style.display = isSensor || isBinary ? "" : "none";
@@ -361,7 +374,7 @@ export function closePanel({ returnToCatalog = false, keepSelection = state.edit
 }
 
 function controlSnapshot(dev) {
-  return { on: !!dev.on, brightness: dev.brightness, kelvin: dev.kelvin, temperature: dev.temperature, hvacMode: dev.hvacMode };
+  return { on: !!dev.on, brightness: dev.brightness, kelvin: dev.kelvin, temperature: dev.temperature, hvacMode: dev.hvacMode, muted: !!dev.muted };
 }
 
 // One debounce/version owner per live entity. Keep the picked model for UI/position.
@@ -481,7 +494,10 @@ export function controlDevice(id, patch, { delay = 0, command = null, gesture = 
   const dev = state.devices.find(item => item.id === id);
   if (!dev || !canControl(dev)) return reject();
   const caps = deviceCapabilities(dev, ha.getState(dev.entityId));
-  if (caps.readOnly || (command && command !== 'hvacMode' && !caps[command])) return reject();
+  // Vacuum lifecycle commands (returnHome/locate) and media mute are not caps
+  // keys; they go straight to extraService like the cover/scene paths.
+  const vacuumCommand = dev.type === 'vacuum' && ['pause', 'stop', 'returnHome', 'locate'].includes(command);
+  if (caps.readOnly || (command && command !== 'hvacMode' && !vacuumCommand && !caps[command])) return reject();
   if ('hvacMode' in patch && !caps.hvacModes.includes(patch.hvacMode)) return reject();
   if ('temperature' in patch && (!caps.temperature || !Number.isFinite(patch.temperature)
     || (dev.entityId && !extraService(dev, ha.getState(dev.entityId), 'temperature', patch.temperature)))) return reject();
@@ -781,7 +797,11 @@ export function initDevicesPanel() {
   const nameField = $('device-name').closest('.field');
   const bindingField = $('entity-select').closest('.field');
   body.prepend(nameField, $('device-room').closest('.field'), bindingField, status);
-  if (![...$('device-type').options].some(option => option.value === 'climate')) $('device-type').add(new Option('恒温器（空调 / 地暖）', 'climate'));
+  const typeSelect = $('device-type');
+  if (![...typeSelect.options].some(option => option.value === 'climate')) typeSelect.add(new Option('恒温器（空调 / 地暖）', 'climate'));
+  // Vacuum and media_player bindings need their own domains; offer them like climate was added.
+  if (![...typeSelect.options].some(option => option.value === 'vacuum')) typeSelect.add(new Option('扫地机器人 vacuum', 'vacuum'));
+  if (![...typeSelect.options].some(option => option.value === 'media_player')) typeSelect.add(new Option('媒体播放器 media_player（音箱 / 电视）', 'media_player'));
   initDeviceInspector(advanced, device => openPanel(device.id));
   // Multi-metric devices configure per-role bindings instead of one entity.
   const metricFields = initMetricBindingsPanel({ ha });
@@ -800,6 +820,18 @@ export function initDevicesPanel() {
   cover.className = 'field-row';
   cover.innerHTML = '<button type="button" id="cover-open">打开</button><button type="button" id="cover-stop">停止</button><button type="button" id="cover-close">关闭</button>';
   $('power-row').after(cover);
+  // Vacuum lifecycle actions: return-to-base and locate are one-shot commands.
+  const vacuumActions = document.createElement('div');
+  vacuumActions.id = 'vacuum-actions';
+  vacuumActions.className = 'field-row';
+  vacuumActions.innerHTML = '<button type="button" id="vacuum-return">回充</button><button type="button" id="vacuum-locate">定位</button>';
+  cover.after(vacuumActions);
+  // Media players expose a mute checkbox beside the shared volume rail.
+  const mediaMute = document.createElement('label');
+  mediaMute.id = 'media-mute-row';
+  mediaMute.className = 'row';
+  mediaMute.innerHTML = '<span>静音</span><input type="checkbox" id="media-mute" aria-label="静音" />';
+  vacuumActions.after(mediaMute);
   const sceneActions = document.createElement('div');
   sceneActions.id = 'scene-actions';
   sceneActions.className = 'field-row';
@@ -832,6 +864,21 @@ export function initDevicesPanel() {
     const dev = state.devices.find(item => item.id === state.selectedDeviceId);
     if (dev) openPanel(dev.id);
   });
+  for (const [id, action] of [['vacuum-return', 'returnHome'], ['vacuum-locate', 'locate']]) $(id)?.addEventListener('click', () => {
+    const dev = state.devices.find(item => item.id === state.selectedDeviceId);
+    if (!dev || !canControl(dev)) return;
+    // Vacuum lifecycle commands change no optimistic field: send the service,
+    // then let HA's state event refresh the panel.
+    void (async () => {
+      try {
+        const call = extraService(dev, ha.getState(dev.entityId), action);
+        if (!call) throw new Error('设备不再支持该操作');
+        await ha.callService(call.domain, call.service, call.data, { entity_id: dev.entityId });
+      } catch (error) {
+        toast('扫地机器人控制失败：' + (error.message || error), 'warn');
+      } finally { openPanel(dev.id); }
+    })();
+  });
   $("toggle-power")?.addEventListener("change", () => {
     const dev = state.devices.find((d) => d.id === state.selectedDeviceId);
     if (!dev) return;
@@ -840,6 +887,21 @@ export function initDevicesPanel() {
     if (on && ['light', 'fan'].includes(dev.type) && !dev.brightness) patch.brightness = 100;
     controlDevice(dev.id, patch);
     openPanel(dev.id);
+  });
+  $("media-mute")?.addEventListener("change", () => {
+    const dev = state.devices.find(item => item.id === state.selectedDeviceId);
+    if (!dev || !canControl(dev)) return;
+    // Mute is a one-shot command, not an optimistic field: send volume_mute /
+    // volume_unmute and let HA's state event refresh the checkbox.
+    void (async () => {
+      try {
+        const call = extraService(dev, ha.getState(dev.entityId), 'muted', !!$('media-mute').checked);
+        if (!call) throw new Error('设备不再支持该操作');
+        await ha.callService(call.domain, call.service, call.data, { entity_id: dev.entityId });
+      } catch (error) {
+        toast('媒体播放器控制失败：' + (error.message || error), 'warn');
+      } finally { openPanel(dev.id); }
+    })();
   });
   for (const id of ['brightness', 'kelvin']) {
     const input = $(id);

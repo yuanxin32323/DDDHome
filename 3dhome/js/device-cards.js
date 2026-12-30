@@ -5,7 +5,7 @@ import { lightColorService } from './light-color.js';
 import { extraService } from './device-capabilities.js';
 import { state } from './state.js';
 import { toast } from './utils.js';
-import { climateActivity, deviceModel, HVAC_MODE_NAMES, isFloorHeater } from './device-presentation.js';
+import { climateActivity, deviceModel, HVAC_MODE_NAMES, isFloorHeater, VACUUM_STATE_NAMES } from './device-presentation.js';
 import { metricBindingsOf, metricSpecFor, formatMetricNumber } from './metric-device.js';
 
 const byId = id => document.getElementById(id);
@@ -97,6 +97,14 @@ function description(dev, caps, kind, attrs = {}) {
     const mode = dev.on && dev.hvacAction === 'idle' ? '待机' : modeNames[dev.hvacMode] || dev.hvacMode || power;
     return dev.temperature != null ? [dev.temperature + (dev.unit || '°C'), mode + ' · 目标温度'] : [mode, '运行模式'];
   }
+  if (type === 'vacuum') {
+    const state = VACUUM_STATE_NAMES[dev.stateText] || power;
+    return [on && caps.speed ? level : state, on && caps.speed ? `吸力档位 · ${state}` : '清扫状态'];
+  }
+  if (type === 'media_player') {
+    const state = ({ playing: '播放中', paused: '已暂停', idle: '待机', off: '已关闭' })[dev.stateText] || power;
+    return [on && caps.speed ? level : state, on && caps.speed ? `音量${dev.muted ? ' · 静音' : ''} · ${state}` : '电源状态'];
+  }
   if (type === 'scene') return [dev.stateText === '已激活' ? '已激活' : on ? '执行中' : '待执行', dev.entityId?.startsWith('script.') ? '脚本' : '场景'];
   if (type === 'camera') return [cameraStateLabel(dev.stateText), isDoorbell(dev, attrs) ? '可视门铃' : '摄像头状态'];
   if (type === 'binary_sensor') {
@@ -132,8 +140,9 @@ function installStepper(input) {
 
 const titles = { light: '灯光调节', fan: '风量调节', cover: '开合控制', switch: '电源控制',
   'table-lamp': '台灯调节', 'gas-water-heater': '燃气热水器', 'electric-water-heater': '电热水器',
-  'vertical-water-heater': '立式电热水器',
-  climate: '空调温控', scene: '场景控制', sensor: '实时读数', binary_sensor: '感应状态',
+  'vertical-water-heater': '立式电热水器', 'smart-speaker': '智能音箱',
+  'coffee-machine': '咖啡机', 'monitor-tv': '显示器/电视', 'robot-vacuum': '扫地机器人',
+  climate: '空调温控', vacuum: '清扫控制', media_player: '媒体播放', scene: '场景控制', sensor: '实时读数', binary_sensor: '感应状态',
   'electricity-meter': '电费', 'gas-meter': '燃气费', 'air-quality-monitor': '空气质量',
   'gas-safety-sensor': '燃气安全', 'climate-sensor': '温湿度', camera: '摄像头',
   'water-purifier': '净水器' };
@@ -204,7 +213,7 @@ function renderControlTracks(panel, dev, caps) {
     const light = dev.type === 'light';
     const label = byId('brightness-row').firstElementChild;
     label.innerHTML = icon(light ? 'brightness' : dev.type);
-    label.append(light ? '亮度' : dev.type === 'fan' ? fanSpeedLabel(panel.dataset.cardKind) : '开度');
+    label.append(light ? '亮度' : dev.type === 'vacuum' ? '吸力' : dev.type === 'media_player' ? '音量' : dev.type === 'fan' ? fanSpeedLabel(panel.dataset.cardKind) : '开度');
     byId('kelvin-row').firstElementChild.innerHTML = icon('temperature') + '色温';
     byId('kelvin-stops').hidden = !caps.kelvin;
     panel.querySelector('.card-quick').hidden = !light || !(caps.brightness || caps.kelvin);
@@ -449,7 +458,8 @@ function buildFilterSection(view) {
   const head = document.createElement('div');
   head.className = 'card-metric-section-head';
   const title = document.createElement('span');
-  title.textContent = '滤芯寿命';
+  // Robot vacuums track brush / filter lives, not purifier cartridges.
+  title.textContent = view.spec.consumablesLabel || '滤芯寿命';
   const summary = document.createElement('small');
   const lowest = view.filters.filter(item => item.value != null).sort((a, b) => a.value - b.value)[0];
   summary.textContent = lowest ? `最低 ${lowest.numberText}%` : view.filters.length ? `${view.filters.length} 项已绑定` : '';
@@ -463,7 +473,8 @@ function buildFilterSection(view) {
   } else if (view.spec.auxiliary) {
     const hint = document.createElement('p');
     hint.className = 'card-meter-hint';
-    hint.textContent = '尚未绑定滤芯寿命传感器。进入编辑模式，在「滤芯绑定」中为滤芯 1～3 选择剩余寿命传感器；开关与风量控制不受影响。';
+    const consumablesLabel = view.spec.consumablesLabel || '滤芯寿命';
+    hint.textContent = `尚未绑定${consumablesLabel}传感器。进入编辑模式，在「${view.spec.bindingLabel || '耗材绑定'}」中为各项耗材选择剩余寿命传感器；主电源与常用控制不受影响。`;
     section.append(hint);
   }
   return section;
@@ -528,7 +539,7 @@ function buildGasHistory(records) {
 }
 
 // A state event can rebuild the whole card while a service call is pending.
-// Serialize by physical switch, independent of the purifier's power binding.
+// Serialize by bound control entity, independent of the device's main binding.
 const pendingMetricSwitches = new Map();
 
 function buildMetricControl(control, reading, dev, client) {
@@ -538,23 +549,28 @@ function buildMetricControl(control, reading, dev, client) {
   button.type = 'button';
   button.dataset.metricControl = control.key;
   const { entityId } = reading;
+  const domain = entityId?.slice(0, entityId.indexOf('.')) || '';
+  const momentary = !!reading.role?.momentary || !['switch', 'input_boolean'].includes(domain);
+  const supported = ['switch', 'input_boolean', 'button', 'script'].includes(domain);
   function liveState() {
     if (state.editMode || state.showAllFloors || state.suppressHaWrite || !haOnline(client.ha) ||
         !(client.isCurrentSelection?.() ?? client.isCurrent?.())) return null;
     const device = state.devices.find(item => item.id === dev.id);
-    if (!entityId?.startsWith('switch.') || metricBindingsOf(device)[control.key] !== entityId) return null;
+    if (!supported || metricBindingsOf(device)[control.key] !== entityId) return null;
     const entity = client.ha.getState(entityId);
-    if (entity?.entity_id !== entityId || !['on', 'off'].includes(entity.state)) return null;
-    return entity.state;
+    if (entity?.entity_id !== entityId) return null;
+    if (momentary) return ['unknown', 'unavailable'].includes(entity.state) ? null : entity.state;
+    return ['on', 'off'].includes(entity.state) ? entity.state : null;
   }
   let displayed;
   function sync() {
     displayed = liveState();
     const pending = pendingMetricSwitches.get(entityId);
-    const on = displayed === 'on';
-    button.textContent = on ? control.onLabel : control.label;
+    const on = !momentary && displayed === 'on';
+    button.textContent = on ? (control.onLabel || control.label) : control.label;
     button.disabled = !displayed || !!pending;
-    button.setAttribute('aria-label', control.label + (on ? '，点击停止' : '，点击开始'));
+    button.setAttribute('aria-label', momentary ? control.label + '，点击触发'
+      : control.label + (on ? '，点击停止' : '，点击开始'));
     if (pending) {
       button.setAttribute('aria-busy', 'true');
       pending.then(() => { if (button.isConnected) sync(); });
@@ -565,10 +581,13 @@ function buildMetricControl(control, reading, dev, client) {
     if (button.disabled || pendingMetricSwitches.has(entityId)) return;
     const expected = displayed;
     if (!expected || !button.closest('#device-card-dialog[open]') || liveState() !== expected) return sync();
+    const call = momentary
+      ? { domain: domain === 'button' ? 'button' : 'script', service: domain === 'button' ? 'press' : 'turn_on' }
+      : { domain, service: expected === 'on' ? 'turn_off' : 'turn_on' };
     const pending = Promise.resolve().then(async () => {
       if (!button.closest('#device-card-dialog[open]') || liveState() !== expected) return;
       try {
-        await client.ha.callService('switch', expected === 'on' ? 'turn_off' : 'turn_on', {}, { entity_id: entityId });
+        await client.ha.callService(call.domain, call.service, {}, { entity_id: entityId });
       } catch (error) {
         if (liveState()) toast('HA 控制失败：' + (error?.message || error), 'warn');
       }
@@ -601,13 +620,32 @@ function renderMetricCard(layout, dev, view, client) {
       hero.append(chip);
     }
     chip.dataset.grade = GRADE_PALETTE[view.grade.id] || 'unknown';
-    chip.textContent = view.spec.auxiliary ? '滤芯 ' + view.grade.label : view.spec.shortTitle + ' ' + view.grade.label;
+    chip.textContent = view.spec.auxiliary
+      ? (view.spec.consumablesLabel || '滤芯') + ' ' + view.grade.label
+      : view.spec.shortTitle + ' ' + view.grade.label;
     chip.title = view.grade.basis ? '评级依据：' + view.grade.basis : '绑定读数后给出评级';
   } else chip?.remove();
 
   const nodes = [];
   if (view.spec.auxiliary) {
-    nodes.push(buildFilterSection(view));
+    if (view.spec.slots?.includes('filter')) nodes.push(buildFilterSection(view));
+    if (view.metaRows.length) {
+      const meta = document.createElement('div');
+      meta.className = 'card-metric-meta';
+      meta.append(...view.metaRows.map(buildMeterRow));
+      nodes.push(meta);
+    }
+    for (const control of view.spec.controls || []) {
+      const reading = view.readings?.[control.key];
+      if (!reading || reading.status === 'unbound' || reading.status === 'missing') continue;
+      nodes.push(buildMetricControl(control, reading, dev, client));
+    }
+    if (!view.boundCount && !view.spec.slots?.includes('filter')) {
+      const hint = document.createElement('p');
+      hint.className = 'card-meter-hint';
+      hint.textContent = `尚未绑定附加实体。进入编辑模式，在「${view.spec.bindingLabel || '耗材绑定'}」中选择 HA 实体。`;
+      nodes.push(hint);
+    }
   } else {
     if (view.tiles.length) {
       const tiles = document.createElement('div');

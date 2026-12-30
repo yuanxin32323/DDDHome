@@ -412,7 +412,7 @@ test('metric and camera models render cards, labels and persist through export',
     const field = select.closest('.field');
     return !field.hidden && field.getBoundingClientRect().height > 0;
   }), 'fan entity binding remains editable');
-  assert.equal(await page.locator('.device-metric-fields legend').innerText(), '滤芯绑定');
+  assert.equal(await page.locator('.device-metric-fields legend').innerText(), '耗材绑定');
   assert.deepEqual(await page.locator('.device-metric-fields select[data-metric-role]').evaluateAll(
     selects => selects.map(select => [select.dataset.metricRole, select.value])), [
     ['filter1', 'sensor.ap_filter1'], ['filter2', 'sensor.ap_filter2'], ['filter3', 'sensor.ap_filter3'],

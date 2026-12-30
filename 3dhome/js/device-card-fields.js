@@ -152,6 +152,16 @@ function build(ctx) {
     if (caps.swingModes.length) select(extras, 'swingMode', '上下扫风', caps.swingModes);
     if (caps.swingHorizontalModes.length) select(extras, 'swingHorizontalMode', '左右扫风', caps.swingHorizontalModes);
   }
+  // Media players expose mute beside the shared volume rail. Volume itself is
+  // the panel's brightness slider, so it needs no extra field here.
+  if (caps.mute) {
+    const row = field(main, '静音');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.dataset.cardField = 'muted';
+    input.setAttribute('aria-label', '静音');
+    row.append(input);
+  }
   if (caps.presetModes?.length) select(main, 'presetMode', '预设模式', caps.presetModes);
   if (caps.oscillate) {
     const row = field(main, '摇头');
@@ -305,7 +315,9 @@ export function renderCardFields(panel, dev, caps, attrs, enabled, submit) {
   if (ctx.attrs !== attrs || ctx.enabled !== enabled) {
     ctx.values = { low: attrs.target_temp_low, high: attrs.target_temp_high, fanMode: attrs.fan_mode,
       presetMode: attrs.preset_mode, swingMode: attrs.swing_mode, swingHorizontalMode: attrs.swing_horizontal_mode,
-      humidity: attrs.humidity, direction: attrs.direction, oscillate: attrs.oscillating, tiltPosition: attrs.current_tilt_position };
+      humidity: attrs.humidity, direction: attrs.direction, oscillate: attrs.oscillating, tiltPosition: attrs.current_tilt_position,
+      // HA media_player attributes are the source of truth for mute state.
+      muted: attrs.is_volume_muted ?? null };
     for (const key of Object.keys(ctx.versions)) ctx.versions[key]++;
   }
   Object.assign(ctx, { enabled, attrs, dev, submit });

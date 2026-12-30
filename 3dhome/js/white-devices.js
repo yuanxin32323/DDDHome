@@ -360,6 +360,74 @@ function waterPurifier() {
   return root;
 }
 
+// Desk smart speaker: a fabric-wrapped shell with the halo light ring seated
+// in a recessed top dish. The colour-cycling animation itself lives in the
+// effect layer (appliance-effects.js) so HA can start/stop it without touching
+// this static geometry; only the physical ring groove is modelled here.
+function smartSpeaker() {
+  const root = group();
+  // Shell: rounded cylinder .30 tall, radius .085, sitting on y=0.
+  turned(root, pearl, [[0, 0], [.07, 0], [.082, .012], [.085, .03], [.085, .26],
+    [.08, .285], [.068, .3], [0, .3]], 48);
+  // Fabric band: a slightly larger mist-coloured ring around the middle.
+  turned(root, mist, [[.086, .06], [.089, .075], [.089, .21], [.086, .225]], 48);
+  // Top dish recess and the halo ring groove (static; colour comes from effects).
+  turned(root, inset, [[0, .3], [.055, .3], [.06, .304], [.06, .312], [.052, .316], [0, .316]], 48);
+  // Control dots on the top dish.
+  box(root, white, .05, .004, .008, 0, .318, 0);
+  return root;
+}
+
+// Countertop coffee machine: body + top cup-warmer rail + brew group + drip tray.
+function coffeeMachine() {
+  const root = group();
+  // Base plinth and main body (25 wide × 34 deep × ~38 tall to the shoulder).
+  slab(root, mist, .25, .02, .34, 0, .01, 0, .02);
+  slab(root, pearl, .24, .36, .32, 0, .2, -.01, .03, .01);
+  // Brew niche: a recessed dark panel on the front face with the spout above.
+  face(root, inset, .17, .16, .014, 0, .17, .152, .02, .004);
+  cyl(root, mist, .018, .018, .03, 0, .235, .15, 16);
+  // Drip tray grille and a small cup.
+  slab(root, inset, .19, .012, .12, 0, .026, .1, .015);
+  turned(root, white, [[0, .032], [.026, .032], [.03, .04], [.03, .075], [.026, .08], [0, .08]], 24);
+  // Top cup-warmer rail.
+  slab(root, white, .22, .014, .3, 0, .392, -.01, .025);
+  box(root, mist, .2, .012, .012, 0, .404, .13);
+  // Control strip on the shoulder.
+  face(root, inset, .16, .05, .012, 0, .33, .152, .015, .003);
+  return root;
+}
+
+// Monitor / TV: the stand foot rests on y=0 so the installation height is the
+// clearance below the TV; panel tops out at .64, and any wall mount height
+// still measures from the floor to the bottom of the stand.
+function monitorTv() {
+  const root = group();
+  // Panel: 96 wide × 56 tall × 4 deep, standing above the neck and foot.
+  face(root, pearl, .96, .56, .04, 0, .36, 0, .012, .008);
+  // Screen inset on the front face (+Z).
+  face(root, inset, .9, .5, .006, 0, .37, .022, .006, .003);
+  // Neck and foot so it can stand on a desk or cabinet.
+  box(root, mist, .08, .1, .05, 0, .05, -.01);
+  slab(root, pearl, .34, .02, .2, 0, .01, .02, .03);
+  return root;
+}
+
+// Robot vacuum: a flat disc resting on the floor with an LDS turret bump.
+function robotVacuum() {
+  const root = group();
+  // Body: diameter .35, height .09 (chamfered top edge via turned profile).
+  turned(root, pearl, [[0, 0], [.16, 0], [.172, .012], [.175, .03], [.175, .07],
+    [.168, .085], [.15, .09], [0, .09]], 48);
+  // Bumper band around the front half.
+  turned(root, mist, [[.176, .02], [.178, .03], [.178, .06], [.176, .07]], 48);
+  // LDS turret: a smaller cylinder on top, offset toward the front.
+  turned(root, inset, [[0, .09], [.045, .09], [.05, .095], [.05, .112], [.042, .115], [0, .115]], 32);
+  // Top control buttons.
+  box(root, white, .06, .004, .014, 0, .092, -.08);
+  return root;
+}
+
 export const whiteDevices = new Map([
   ['ceiling-light-white', ceiling], ['downlight-white', downlight],
   ['pendant-light-white', pendant], ['light-strip-white', strip],
@@ -374,4 +442,6 @@ export const whiteDevices = new Map([
   ['climate-sensor-white', climateCombo], ['water-purifier-white', waterPurifier],
   ['gas-water-heater-white', gasWaterHeater], ['electric-water-heater-white', electricWaterHeater],
   ['vertical-water-heater-white', verticalWaterHeater],
+  ['smart-speaker-white', smartSpeaker], ['coffee-machine-white', coffeeMachine],
+  ['monitor-tv-white', monitorTv], ['robot-vacuum-white', robotVacuum],
 ]);
