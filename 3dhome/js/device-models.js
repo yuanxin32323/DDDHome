@@ -5,7 +5,7 @@ import { deviceModel, deviceScaleYLimit } from './device-presentation.js';
 import { deviceArea, followsPosition } from './areas.js';
 import { renderedLightRgb } from './light-color.js';
 import { cachedModel } from './model-parts.js';
-import { whiteDevices } from './white-devices.js';
+import { whiteDevices, updateLoopStrip } from './white-devices.js';
 import { WALL_H } from './constants.js';
 
 const models = new Map();
@@ -15,7 +15,10 @@ const point = new THREE.Vector3(), box = new THREE.Box3();
 /** Origin is the installation point, so ceiling models extend downwards. */
 export function buildDeviceModel(modelId) {
   const build = whiteDevices.get(deviceModel(modelId)?.id);
-  return build ? cachedModel(build) : new THREE.Group();
+  if (!build) return new THREE.Group();
+  const root = cachedModel(build, { unbatched: modelId === 'loop-light-strip-white' });
+  root.userData.modelId = modelId;
+  return root;
 }
 
 export function disposeDeviceModel(root) {
@@ -32,6 +35,7 @@ export function updateDeviceModel(root, device) {
   root.position.set(device.x, device.y ?? 1.2, device.z);
   root.rotation.y = device.rotY || 0;
   root.scale.set(device.scale?.x || 1, device.scale?.y || 1, device.scale?.z || 1);
+  updateLoopStrip(root);
   root.userData.name = device.name; root.userData.entityId = device.entityId; root.userData.type = device.type;
   root.userData.label = device.label;
   root.userData.layerId = device.layerId;
@@ -80,6 +84,7 @@ export function constrainDeviceModel(root, floorHeight = state.floorHeight ?? WA
   root.position.y = THREE.MathUtils.clamp(root.position.y, 0, floorHeight);
   const maxScale = deviceScaleYLimit(root.userData.modelId, root.position.y, floorHeight);
   root.scale.y = Math.min(root.scale.y, Math.max(.001, maxScale));
+  updateLoopStrip(root);
   root.updateMatrixWorld(true);
 }
 export function getDeviceModel(id) { return models.get(id) || null; }

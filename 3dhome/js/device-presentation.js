@@ -6,6 +6,9 @@ const groups = [
   { id: 'downlight', category: 'lighting', type: 'light', name: '筒灯', mount: 'ceiling', icon: '◎' },
   { id: 'pendant-light', category: 'lighting', type: 'light', name: '吊灯', mount: 'ceiling', icon: '♧' },
   { id: 'light-strip', category: 'lighting', type: 'light', name: '灯带', mount: 'ceiling', icon: '━' },
+  // Closed rectangular loop driven by a single light entity; width/depth are
+  // resizable while the 6 cm strip cross-section stays fixed.
+  { id: 'loop-light-strip', category: 'lighting', type: 'light', name: '回形灯带', mount: 'ceiling', icon: '▢' },
   { id: 'table-lamp', category: 'lighting', type: 'light', name: '台灯', mount: 'floor', height: .75, lightY: .28, icon: '☀' },
   { id: 'temperature-sensor', category: 'sensors', type: 'sensor', name: '温湿度传感器', height: 1.5, icon: '°' },
   { id: 'motion-sensor', category: 'sensors', type: 'binary_sensor', name: '人体传感器', height: 2.2, icon: '◔' },
@@ -51,6 +54,7 @@ const groups = [
 export const DEVICE_MODEL_Y_BOUNDS = Object.freeze({
   'ceiling-light-white': [-.09, 0], 'downlight-white': [-.055, 0],
   'pendant-light-white': [-.71, 0], 'light-strip-white': [-.053, 0],
+  'loop-light-strip-white': [-.053, 0],
   'table-lamp-white': [0, .45],
   'temperature-sensor-white': [-.046, .046], 'motion-sensor-white': [-.048, .048],
   'contact-sensor-white': [-.045, .045], 'smoke-sensor-white': [-.062, 0],

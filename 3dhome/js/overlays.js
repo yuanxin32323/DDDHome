@@ -140,7 +140,10 @@ export function tickDeviceLights(dt) {
     for (const dev of lightOrganization().devices) {
       const light = deviceLights.get(dev.id);
       const y = deviceLightHeight(dev);
-      if (light && (light.position.x !== dev.x || light.position.y !== y || light.position.z !== dev.z)) {
+      // Loop-strip sample 0 sits on a rail, not at the device centre; leave its
+      // position to syncDeviceLight / distributeDeviceLights to avoid churn.
+      if (light && !light.userData.loopSize &&
+        (light.position.x !== dev.x || light.position.y !== y || light.position.z !== dev.z)) {
         light.position.set(dev.x, y, dev.z);
         lightMarkersDirty = true;
       }
@@ -249,7 +252,11 @@ export function syncDeviceLight(dev) {
   }
   pl.position.set(dev.x, deviceLightHeight(dev), dev.z);
   pl.color.copy(deviceLightColor(dev));
-  pl.userData.stripLength = deviceModel(dev.modelId)?.groupId === 'light-strip' ? Math.abs(dev.scale?.x || 1) : 0;
+  const groupId = deviceModel(dev.modelId)?.groupId;
+  const sx = Math.abs(dev.scale?.x || 1), sz = Math.abs(dev.scale?.z || 1);
+  const isLoop = groupId === 'loop-light-strip';
+  pl.userData.stripLength = isLoop ? 2 * (sx + sz) : groupId === 'light-strip' ? sx : 0;
+  pl.userData.loopSize = isLoop ? { w: sx, d: sz } : null;
   pl.userData.stripYaw = dev.rotY || 0;
   const on = !!dev.on && (dev.brightness || 0) > 0;
   const bri = on ? (dev.brightness || 0) / 100 : 0;

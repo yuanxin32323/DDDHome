@@ -4,6 +4,7 @@ import { deviceScaleYLimit } from './device-presentation.js';
 import { WALL_H } from './constants.js';
 import { snapWallLength } from './draw-geom.js';
 import { furnitureMount, limitMountedScale } from './furniture-mount.js';
+import { updateLoopStrip } from './white-devices.js';
 
 export function selectionBounds(object) {
   const u = object.userData;
@@ -82,6 +83,7 @@ export function applySelectionResize(start, { axis, sign = 1, distance = 0, fact
     const maxY = Math.max(.001, deviceScaleYLimit(u.modelId, start.position.y, start.wallHeight));
     if (!axis && object.scale.y > maxY) object.scale.multiplyScalar(maxY / object.scale.y);
     else object.scale.y = Math.min(object.scale.y, maxY);
+    updateLoopStrip(object);
     object.updateMatrixWorld(true); return true;
   }
   if (kind === 'furniture') {

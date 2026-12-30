@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // Build the collection lazily. Editing, thumbnails and stacked floors all share
 // the same geometry, but transforms and light emitters belong to each instance.
 const templates = new Map();
+const rawTemplates = new Map();
 
 export function group(parent, x = 0, y = 0, z = 0) {
   const root = new THREE.Group();
@@ -107,11 +108,17 @@ function batch(root) {
   return result;
 }
 
-export function cachedModel(builder) {
-  if (!templates.has(builder)) templates.set(builder, batch(builder()));
-  const root = templates.get(builder).clone();
-  for (const part of root.children) {
-    if (part.userData.ownMaterial) part.material = part.material.clone();
+// Models that reshape their own sub-groups must keep them separate from batch().
+export function cachedModel(builder, { unbatched = false } = {}) {
+  const cache = unbatched ? rawTemplates : templates;
+  if (!cache.has(builder)) {
+    const built = builder();
+    if (unbatched) built.traverse(part => { if (part.geometry) part.geometry.userData.shared = true; });
+    cache.set(builder, unbatched ? built : batch(built));
   }
+  const root = cache.get(builder).clone();
+  root.traverse(part => {
+    if (part.userData.ownMaterial) part.material = part.material.clone();
+  });
   return root;
 }

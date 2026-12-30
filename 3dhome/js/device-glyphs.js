@@ -85,7 +85,7 @@ export function deviceGlyph(device) {
     return glyphs[device?.type] || glyphs.power;
   }
   const group = deviceModel(device.modelId)?.groupId ?? device.modelId;
-  if (group === 'light-strip' || /灯带|影音/.test(device.name)) return glyphs.strip;
+  if (group === 'light-strip' || group === 'loop-light-strip' || /灯带|影音/.test(device.name)) return glyphs.strip;
   if (group === 'pendant-light' || /吊灯|餐厅/.test(device.name)) return glyphs.pendant;
   if (/沙发|床头|台灯|办公/.test(device.name)) return glyphs.desk;
   return glyphs.light;

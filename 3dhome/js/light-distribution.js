@@ -24,6 +24,21 @@ export function disposeDeviceLight(light) {
   samples.delete(light);
 }
 
+// Walk a closed rectangle so loop-strip samples sit on the four emissive rails.
+// t=0 starts at a corner and advances along the local +X, +Z, -X, -Z edges.
+function loopPoint(t, w, d) {
+  const hw = Math.max(.01, w / 2 - .03), hd = Math.max(.01, d / 2 - .03);
+  const width = 2 * hw, depth = 2 * hd;
+  let s = (((t % 1) + 1) % 1) * 2 * (width + depth);
+  if (s < width) return [-hw + s, -hd];
+  s -= width;
+  if (s < depth) return [hw, -hd + s];
+  s -= depth;
+  if (s < width) return [hw - s, hd];
+  s -= width;
+  return [-hw, hd - s];
+}
+
 // All points stay direct siblings for the polar wall-occlusion shader. Only
 // the centre point lives in deviceLights, so floor handoffs retain identity.
 export function distributeDeviceLights(lights) {
@@ -54,15 +69,21 @@ export function distributeDeviceLights(lights) {
       else samples.delete(light);
     }
     const u = light.userData;
-    for (let i = 1; i < group.length; i++) {
-      const extra = group[i];
-      const offset = Math.ceil(i / 2) * (i % 2 ? 1 : -1) * u.stripLength / count;
-      extra.position.set(light.position.x + Math.cos(u.stripYaw) * offset, light.position.y,
-        light.position.z - Math.sin(u.stripYaw) * offset);
-      extra.color.copy(light.color);
-      extra.userData.floorId = u.floorId;
-      extra.userData.sourceId = u.sourceId;
-      extra.userData.rawIntensity = u.rawIntensity;
+    const cx = light.position.x, cy = light.position.y, cz = light.position.z;
+    const c = Math.cos(u.stripYaw || 0), s = Math.sin(u.stripYaw || 0);
+    for (let i = 0; i < group.length; i++) {
+      const point = group[i];
+      if (u.loopSize) {
+        const [lx, lz] = loopPoint(i / count, u.loopSize.w, u.loopSize.d);
+        point.position.set(cx + c * lx + s * lz, cy, cz - s * lx + c * lz);
+      } else if (i > 0) {
+        const offset = Math.ceil(i / 2) * (i % 2 ? 1 : -1) * u.stripLength / count;
+        point.position.set(cx + c * offset, cy, cz - s * offset);
+      } else continue;
+      point.color.copy(light.color);
+      point.userData.floorId = u.floorId;
+      point.userData.sourceId = u.sourceId;
+      point.userData.rawIntensity = u.rawIntensity;
     }
     for (const point of group) point.userData.sampleCount = count;
     points.push(...group);

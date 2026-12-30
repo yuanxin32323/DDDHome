@@ -60,6 +60,16 @@ drawings.strip = `
     <path d="${ribbon}" stroke="#fff" stroke-width="6" stroke-dasharray="5 9"/>
   </g>`;
 
+const loopFrame = 'M48 86H252V176H48Z';
+drawings['loop-strip'] = `
+  <path d="${loopFrame}" fill="none" stroke="#1c3048" stroke-width="23" stroke-linejoin="round" transform="translate(0 6)"/>
+  <path d="${loopFrame}" fill="none" stroke="url(#@shell)" stroke-width="17" stroke-linejoin="round"/>
+  <g class="lamp-radiance">
+    <path d="${loopFrame}" fill="none" stroke="currentColor" stroke-width="31" stroke-linejoin="round" opacity=".35" style="filter:blur(8px)"/>
+    <path d="${loopFrame}" fill="none" stroke="currentColor" stroke-width="16" stroke-linejoin="round"/>
+    <path d="${loopFrame}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="5 9" stroke-linejoin="round"/>
+  </g>`;
+
 drawings['table-lamp'] = `
   <ellipse cx="150" cy="184" rx="60" ry="12" fill="url(#@metal)"/>
   <ellipse cx="150" cy="178" rx="60" ry="12" fill="url(#@shell)"/>

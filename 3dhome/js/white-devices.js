@@ -52,6 +52,67 @@ function strip() {
   return root;
 }
 
+// One continuous rectangular ribbon with mitred corners, like a picture frame.
+// Built as a flat ring (outer rectangle with a rectangular hole) extruded to
+// the strip's thickness, so the four sides share one unbroken surface instead
+// of four straight rails butted together. The base outer frame is 1.0 × 1.0 m;
+// the band keeps the linear strip's 6 cm width and 2.1 cm thickness.
+const LOOP_BODY = { band: .048, height: .033, top: 0 };
+const LOOP_GLOW = { band: .06, height: .021, top: -.032 };
+function loopRing(outerW, outerD, bandX, bandZ, height, top) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-outerW / 2, -outerD / 2);
+  shape.lineTo(outerW / 2, -outerD / 2);
+  shape.lineTo(outerW / 2, outerD / 2);
+  shape.lineTo(-outerW / 2, outerD / 2);
+  shape.closePath();
+  const innerW = Math.max(.001, outerW - 2 * bandX), innerD = Math.max(.001, outerD - 2 * bandZ);
+  const hole = new THREE.Path();
+  hole.moveTo(-innerW / 2, -innerD / 2);
+  hole.lineTo(-innerW / 2, innerD / 2);
+  hole.lineTo(innerW / 2, innerD / 2);
+  hole.lineTo(innerW / 2, -innerD / 2);
+  hole.closePath();
+  shape.holes.push(hole);
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, steps: 1, curveSegments: 1 });
+  // Shape Y is the floor-plan Z axis; extrusion becomes the vertical drop.
+  geometry.rotateX(Math.PI / 2);
+  geometry.translate(0, top, 0);
+  return geometry;
+}
+
+function loopStrip() {
+  const root = group();
+  const body = mesh(root, loopRing(1, 1, LOOP_BODY.band, LOOP_BODY.band, LOOP_BODY.height, LOOP_BODY.top), pearl);
+  body.userData.loopPart = 'body';
+  const glow = mesh(root, loopRing(1, 1, LOOP_GLOW.band, LOOP_GLOW.band, LOOP_GLOW.height, LOOP_GLOW.top), white);
+  glow.userData.loopPart = 'glow';
+  diffuser(glow);
+  return root;
+}
+
+// Root scale carries the outer frame size (device.scale.x / z in metres), so
+// the ribbon is rebuilt at that size with the band width and thickness divided
+// by the scale. That keeps the 6 cm band constant on every side and the corners
+// mitred, without stretching the cross-section.
+export function updateLoopStrip(root) {
+  if (root?.userData?.modelId !== 'loop-light-strip-white') return;
+  const sx = Math.max(.1, root.scale.x || 1);
+  const sy = Math.max(.001, root.scale.y || 1);
+  const sz = Math.max(.1, root.scale.z || 1);
+  const key = `${sx.toFixed(4)}:${sy.toFixed(4)}:${sz.toFixed(4)}`;
+  if (root.userData.loopKey === key) return;
+  root.userData.loopKey = key;
+  for (const part of root.children) {
+    const spec = part.userData.loopPart === 'glow' ? LOOP_GLOW : part.userData.loopPart === 'body' ? LOOP_BODY : null;
+    if (!spec) continue;
+    const geometry = loopRing(1, 1, spec.band / sx, spec.band / sz, spec.height / sy, spec.top / sy);
+    if (!part.geometry.userData.shared) part.geometry.dispose();
+    part.geometry = geometry;
+  }
+  root.updateMatrixWorld(true);
+}
+
 // Table lamp for desks and cabinets. Origin is the base plane so the same
 // shell works on a floor, tabletop or cabinet at any custom installation
 // height; the shade diffuser is the live light emitter.
@@ -433,6 +494,7 @@ function robotVacuum() {
 export const whiteDevices = new Map([
   ['ceiling-light-white', ceiling], ['downlight-white', downlight],
   ['pendant-light-white', pendant], ['light-strip-white', strip],
+  ['loop-light-strip-white', loopStrip],
   ['table-lamp-white', tableLamp],
   ['temperature-sensor-white', temperature], ['motion-sensor-white', motion],
   ['contact-sensor-white', contact], ['smoke-sensor-white', smoke],

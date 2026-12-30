@@ -46,6 +46,7 @@ function variant({ type, deviceClass, modelId, unit, name, entityId }, { hvacMod
   if (type === 'light') {
     if (modelId === 'table-lamp') return 'table-lamp';
     if (modelId === 'light-strip') return 'strip';
+    if (modelId === 'loop-light-strip') return 'loop-strip';
     if (modelId === 'ceiling-light') return 'ceiling';
     if (modelId === 'downlight') return 'spot';
   }
