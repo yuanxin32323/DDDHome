@@ -132,6 +132,7 @@ function installStepper(input) {
 
 const titles = { light: '灯光调节', fan: '风量调节', cover: '开合控制', switch: '电源控制',
   'table-lamp': '台灯调节', 'gas-water-heater': '燃气热水器', 'electric-water-heater': '电热水器',
+  'vertical-water-heater': '立式电热水器',
   climate: '空调温控', scene: '场景控制', sensor: '实时读数', binary_sensor: '感应状态',
   'electricity-meter': '电费', 'gas-meter': '燃气费', 'air-quality-monitor': '空气质量',
   'gas-safety-sensor': '燃气安全', 'climate-sensor': '温湿度', camera: '摄像头',

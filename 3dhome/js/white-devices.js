@@ -299,9 +299,41 @@ function gasWaterHeater() {
   return root;
 }
 
-// Wall-mounted storage heater: a round tank hung from the wall with its cold
-// inlet and hot outlet stubs under the shell, which sets the -.43 lower bound.
+// Wall-mounted flat storage heater: a true rounded-rectangle prism laid on its
+// side — overall 80 wide × 45 tall × 29 deep (plus the inlet stub below). The
+// section corners abcd (ab = cd = long edge along X, ac = bd = short edge) are
+// extruded axially into a'b'c'd' with straight walls; the flat back face abb'a'
+// sits on the wall and the axial edges aa', bb' run parallel to the floor.
 function electricWaterHeater() {
+  const root = group();
+  // Section in XY (short edge .29 × long edge .35), rounded r=.08, extruded
+  // along Z into the .67-wide horizontal span between the corner centres.
+  const shape = new THREE.Shape();
+  const w = .145, d = .175, r = .08;
+  shape.moveTo(-w + r, -d);
+  shape.lineTo(w - r, -d); shape.absarc(w - r, -d + r, r, -Math.PI / 2, 0);
+  shape.lineTo(w, d - r); shape.absarc(w - r, d - r, r, 0, Math.PI / 2);
+  shape.lineTo(-w + r, d); shape.absarc(-w + r, d - r, r, Math.PI / 2, Math.PI);
+  shape.lineTo(-w, -d + r); shape.absarc(-w + r, -d + r, r, Math.PI, Math.PI * 1.5);
+  // Extrude runs along +Z; yaw about Y so the prism lies on its side — the
+  // long extrusion axis spans X (±.42) and the section's short edge stands up
+  // along Y (±.175), keeping aa', bb' parallel to the floor. The flat back
+  // face faces the wall at z ≈ -.145.
+  const tank = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, {
+    depth: .67, bevelEnabled: false, curveSegments: 10,
+  }), pearl);
+  tank.rotation.y = Math.PI / 2;
+  tank.position.x = -.335;
+  root.add(tank);
+  // Control strip low on the front face (z ≈ +.147), cold-inlet stub below.
+  face(root, inset, .26, .07, .012, 0, -.09, .148, .02, .003);
+  cyl(root, inset, .013, .013, .08, 0, -.215, 0, 14);
+  return root;
+}
+
+// Vertical storage heater: the original cylindrical tank kept as a separate
+// model. Tank ±.35 with drain stubs reaching -.43 below it.
+function verticalWaterHeater() {
   const root = group();
   turned(root, pearl, [[0, -.35], [.16, -.35], [.2, -.32], [.21, -.28], [.21, .28],
     [.2, .32], [.16, .35], [0, .35]], 48);
@@ -341,4 +373,5 @@ export const whiteDevices = new Map([
   ['gas-safety-sensor-white', gasSafety], ['water-leak-sensor-white', waterLeak],
   ['climate-sensor-white', climateCombo], ['water-purifier-white', waterPurifier],
   ['gas-water-heater-white', gasWaterHeater], ['electric-water-heater-white', electricWaterHeater],
+  ['vertical-water-heater-white', verticalWaterHeater],
 ]);

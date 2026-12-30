@@ -9,7 +9,7 @@ const entity = { entity_id: id, state: 'eco', attributes: { temperature_unit: 'Â
   target_temp_step: .5, min_temp: 35, max_temp: 65, current_temperature: 40, supported_features: 9 } };
 
 test('heater controls use only live water_heater capabilities, never modes or switch metadata', () => {
-  for (const modelId of ['gas-water-heater-white', 'electric-water-heater-white']) {
+  for (const modelId of ['gas-water-heater-white', 'electric-water-heater-white', 'vertical-water-heater-white']) {
     const dev = { type: 'switch', modelId, entityId: id };
     assert.deepEqual(deviceBindingDomains(dev), ['water_heater','switch','input_boolean']);
     applyHaStateToDevice(dev, entity);

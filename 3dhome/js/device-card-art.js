@@ -79,11 +79,18 @@ drawings['gas-water-heater'] = `
   <circle cx="180" cy="159" r="3" fill="currentColor"/>`;
 
 drawings['electric-water-heater'] = `
-  <path d="M128 167v26m44-26v26" stroke="url(#@metal)" stroke-width="9" stroke-linecap="round"/>
-  <rect x="99" y="15" width="102" height="163" rx="35" fill="url(#@shell)"/>
-  <path d="M108 37q41 14 84 0M111 163q39 13 78 0" stroke="#708699" stroke-width="2" opacity=".5"/>
-  <rect x="123" y="126" width="54" height="23" rx="8" fill="url(#@dark)"/>
-  <path d="M136 138h28" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`;
+  <path d="M150 178v20" stroke="url(#@metal)" stroke-width="9" stroke-linecap="round"/>
+  <rect x="42" y="66" width="216" height="112" rx="34" fill="url(#@shell)"/>
+  <path d="M58 74q-8 48 0 96M242 74q8 48 0 96" stroke="#708699" stroke-width="2" opacity=".5"/>
+  <rect x="123" y="132" width="54" height="23" rx="8" fill="url(#@dark)"/>
+  <path d="M136 144h28" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`;
+
+drawings['vertical-water-heater'] = `
+  <path d="M135 170v22m30-22v22" stroke="url(#@metal)" stroke-width="9" stroke-linecap="round"/>
+  <rect x="118" y="14" width="64" height="160" rx="32" fill="url(#@shell)"/>
+  <path d="M125 34q25 10 50 0M127 156q23 9 46 0" stroke="#708699" stroke-width="2" opacity=".5"/>
+  <rect x="132" y="128" width="36" height="20" rx="7" fill="url(#@dark)"/>
+  <path d="M141 138h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`;
 
 drawings.switch = `
   <rect x="81" y="26" width="138" height="174" rx="26" fill="url(#@metal)"/>

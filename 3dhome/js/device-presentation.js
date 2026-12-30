@@ -19,6 +19,7 @@ const groups = [
   // Kitchen/bathroom heaters hang on the wall with a custom mounting height.
   { id: 'gas-water-heater', category: 'appliances', type: 'switch', name: '燃气热水器', mount: 'wall', height: 1.6, icon: '♨' },
   { id: 'electric-water-heater', category: 'appliances', type: 'switch', name: '电热水器', mount: 'wall', height: 1.9, icon: '♨' },
+  { id: 'vertical-water-heater', category: 'appliances', type: 'switch', name: '立式电热水器', mount: 'wall', height: 1.9, icon: '♨' },
   { id: 'air-purifier', category: 'appliances', type: 'fan', name: '空气净化器', mount: 'floor', height: 0, icon: '▧' },
   { id: 'exhaust-fan', category: 'appliances', type: 'fan', name: '换气扇', mount: 'ceiling', icon: '✣' },
   { id: 'smart-plug', category: 'appliances', type: 'switch', name: '智能插座', mount: 'wall', height: .3, icon: '⏻' },
@@ -41,9 +42,11 @@ export const DEVICE_MODEL_Y_BOUNDS = Object.freeze({
   'bath-heater-white': [-.095, 0], 'air-purifier-white': [0, .64],
   // Wall-mounted heaters straddle their mounting point (y=0 is the shell centre),
   // so a custom installation height never pushes them through floor or ceiling.
-  // Gas: flue collar tops out at +.275; electric: tank ±.35 plus the drain
-  // stubs reaching -.43 below it.
-  'gas-water-heater-white': [-.275, .275], 'electric-water-heater-white': [-.43, .35],
+  // Gas: flue collar tops out at +.275; flat electric tank ±.175 with the
+  // cold-inlet stub reaching -.255 below it; vertical tank ±.35 with drain
+  // stubs to -.43.
+  'gas-water-heater-white': [-.275, .275], 'electric-water-heater-white': [-.255, .175],
+  'vertical-water-heater-white': [-.43, .35],
   'exhaust-fan-white': [-.07, 0], 'smart-plug-white': [-.043, .043],
   'electricity-meter-white': [-.057, .052], 'gas-meter-white': [-.057, .057],
   'air-quality-monitor-white': [-.048, .048], 'camera-white': [-.042, .042],
@@ -70,7 +73,7 @@ export const deviceModel = id => byId.get(id) ?? null;
 
 export function isWaterHeater(device) {
   const group = deviceModel(device?.modelId)?.groupId;
-  return group === 'gas-water-heater' || group === 'electric-water-heater';
+  return ['gas-water-heater', 'electric-water-heater', 'vertical-water-heater'].includes(group);
 }
 
 // Remove arithmetic noise (e.g. 2.4 - .275 * 1.8) without rounding a

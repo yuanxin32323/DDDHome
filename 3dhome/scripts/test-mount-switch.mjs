@@ -109,10 +109,11 @@ test('灯具与热水器换型：默认安装面、自定义高度、精确边�
       await check('gas', gas, .275);
       await press('#btn-redo');
       await check('gas', gas, 2.125);
-      // A custom height outside the next shell must not be silently clamped.
+      // The flat tank tops out at +.175, so the old .275 gas height stays
+      // within its range and switching models never trips an error toast.
       await change(electric);
-      assert.match(await page.innerText('#device-model-error'), /超出本层高度范围/);
-      await press('#device-model-error button');
+      await check('gas', electric, 2.125);
+      await change(gas);
       await check('gas', gas, 2.125);
 
       await open('electric');
@@ -121,17 +122,22 @@ test('灯具与热水器换型：默认安装面、自定义高度、精确边�
       await check('electric', 'smart-plug-white', .3);
       await change(electric);
       await check('electric', electric, 1.9);
-      await setHeight(.429);
-      assert.match(await page.innerText('#dev-y-error'), /0\.43～2\.05 米/);
-      await setHeight(.43);
-      await check('electric', electric, .43);
-      await setHeight(2.05);
-      await check('electric', electric, 2.05);
-      await setHeight(1.899);
+      // The flat tank reaches -.255 below its mounting point (cold-inlet stub),
+      // so in a 2.4 m room the height range is 0.255～2.225 m.
+      await setHeight(.254);
+      assert.match(await page.innerText('#dev-y-error'), /0\.255～2\.225 米/);
+      await setHeight(.255);
+      await check('electric', electric, .255);
+      await setHeight(2.225);
+      await check('electric', electric, 2.225);
+      // Gas needs ≥.275 and the flat tank only reaches -.255 below its mount,
+      // so a .274 height is outside gas' range and switching must be refused
+      // rather than silently clamped.
+      await setHeight(.274);
       await change(gas);
-      await check('electric', gas, 1.899);
-      await change(electric);
-      await check('electric', electric, 1.899);
+      assert.match(await page.innerText('#device-model-error'), /超出本层高度范围/);
+      await press('#device-model-error button');
+      await check('electric', electric, .274);
 
       await open('scaled');
       // The floating point products are .49500000000000005 and 1.9049999999999998.
@@ -150,7 +156,7 @@ test('灯具与热水器换型：默认安装面、自定义高度、精确边�
       ]);
       await page.reload();
       await edit();
-      for (const [id, model, y] of [['lamp', table, .751], ['gas', gas, 2.125], ['electric', electric, 1.899],
+      for (const [id, model, y] of [['lamp', table, .751], ['gas', gas, 2.125], ['electric', electric, .274],
         ['scaled', gas, 1.905], ['fine', gas, 2.11125]]) {
         await open(id);
         await check(id, model, y);

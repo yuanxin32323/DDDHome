@@ -97,7 +97,7 @@ test('mock HA: room and collection power, presets, manual controls and edit isol
   await page.waitForFunction(() => qa.floors.isFloorSceneReady());
   const detail = await page.evaluate(async () => (await import('/js/device-catalog.js'))
     .deviceCatalogGroups('appliances').find(group => group.id === 'electric-water-heater').models[0].detail);
-  assert.match(detail, /直径 42 × 高 78 cm/);
+  assert.match(detail, /宽 80 × 高 45 × 厚 29 cm/);
   const calls = () => page.evaluate(() => qa.calls.splice(0));
   const on = () => page.evaluate(() => qa.state.devices.filter(d => d.on).map(d => d.id));
   const command = (id, state) => [id.split('.')[0], 'turn_' + state, id];

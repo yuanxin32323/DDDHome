@@ -27,7 +27,8 @@ const dimensions = {
   'water-leak-sensor-white': '落地 · 直径 7 cm', 'climate-sensor-white': '墙装 · 13 × 9 cm · 温度 + 湿度',
   'water-purifier-white': '台面/落地 · 高 43 cm · TDS + 滤芯',
   'gas-water-heater-white': '墙装 · 宽 42 × 高 55 cm · 顶部排烟管',
-  'electric-water-heater-white': '墙装 · 直径 42 × 高 78 cm · 储水式',
+  'electric-water-heater-white': '壁挂扁桶 · 宽 80 × 高 45 × 厚 29 cm',
+  'vertical-water-heater-white': '墙装 · 直径 42 × 高 86 cm · 储水式',
 };
 function deviceGroup({ groupId, groupName, id, type, name, variant }) {
   const model = { type, modelId: id, name, label: variant, detail: dimensions[id] };
@@ -70,7 +71,8 @@ const whiteThumbnails = {
   'climate-sensor-white': '<rect x="26" y="16" width="44" height="32" rx="6" fill="#e2e8ee"/><rect x="21" y="19" width="46" height="26" rx="5"/><rect x="28" y="25" width="12" height="14" rx="2" fill="#8e9fb1"/><rect x="46" y="25" width="12" height="14" rx="2" fill="#8e9fb1"/><path d="M33 28v8m2-7v6m6-6 3 8m0-8-3 8" stroke="#f8fafc" stroke-width="1.5" stroke-linecap="round"/>',
   'water-purifier-white': '<rect x="34" y="26" width="28" height="30" rx="5" fill="#e2e8ee"/><rect x="29" y="29" width="30" height="24" rx="4"/><path d="M36 34h16M36 40h16M36 46h16" stroke="#c3d0dc" stroke-width="2.4" stroke-linecap="round"/><rect x="32" y="12" width="32" height="10" rx="4"/><ellipse cx="48" cy="22" rx="14" ry="4" fill="#8e9fb1"/><path d="M58 16h8v5h-6" stroke="#f8fafc" stroke-width="2" fill="none"/><path d="M64 24q4 2 0 4" stroke="#c3d0dc" stroke-width="1.6" fill="none"/><path d="M42 56v4h12v-4" stroke="#c3d0dc" stroke-width="2" fill="none"/>',
   'gas-water-heater-white': '<rect x="38" y="4" width="20" height="7" rx="3" fill="#c3d0dc"/><rect x="31" y="9" width="34" height="50" rx="6" fill="#e2e8ee"/><rect x="26" y="12" width="38" height="44" rx="5"/><rect x="34" y="17" width="22" height="9" rx="2" fill="#8e9fb1"/><path d="M38 21.5h6m3 0h8" stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round"/><path d="M34 47h22" stroke="#b4c2cf" stroke-width="2.6" stroke-linecap="round"/><circle cx="58" cy="47" r="2.4" fill="#f8fafc"/>',
-  'electric-water-heater-white': '<rect x="31" y="8" width="34" height="44" rx="16" fill="#e2e8ee"/><ellipse cx="48" cy="12" rx="14" ry="4" fill="#f8fafc"/><rect x="39" y="40" width="18" height="7" rx="3" fill="#c3d0dc"/><path d="M42 52v6m12-6v6" stroke="#8e9fb1" stroke-width="3" stroke-linecap="round"/><path d="M36 24q6-4 12 0t12 0" stroke="#c3d0dc" stroke-width="2" fill="none"/>',
+  'electric-water-heater-white': '<rect x="10" y="21" width="76" height="24" rx="10" fill="#e2e8ee"/><path d="M13 25q-4 8 0 16M79 25q4 8 0 16" stroke="#c3d0dc" stroke-width="2.2" fill="none"/><rect x="39" y="28" width="18" height="7" rx="3" fill="#b4c2cf"/><path d="M48 45v9" stroke="#8e9fb1" stroke-width="3" stroke-linecap="round"/>',
+  'vertical-water-heater-white': '<rect x="37" y="6" width="22" height="46" rx="11" fill="#e2e8ee"/><path d="M38 14q10-5 20 0M38 44q10 5 20 0" stroke="#c3d0dc" stroke-width="2.2" fill="none"/><rect x="40" y="36" width="16" height="7" rx="3" fill="#b4c2cf"/><path d="M42 52v6m12-6v6" stroke="#8e9fb1" stroke-width="3" stroke-linecap="round"/>',
 };
 
 export function deviceThumbnail(template) {
