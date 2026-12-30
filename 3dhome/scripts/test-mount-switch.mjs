@@ -8,8 +8,8 @@ const gas = 'gas-water-heater-white', electric = 'electric-water-heater-white';
 const devices = [
   { id: 'lamp', name: '阅读灯', type: 'light', modelId: ceiling, x: -2, y: 2.35, z: 0, entityId: 'switch.reading' },
   { id: 'gas', name: '燃气热水器', type: 'switch', modelId: gas, x: -1, y: 1.6, z: 0, entityId: 'water_heater.gas' },
-  { id: 'electric', name: '电热水器', type: 'switch', modelId: electric, x: 0, y: 1.9, z: 0, entityId: 'input_boolean.tank' },
-  { id: 'scaled', name: '放大', type: 'switch', modelId: gas, x: 1, y: 1.6, z: 0, scale: { x: 1, y: 1.8, z: 1 } },
+  { id: 'electric', name: '电热水器', type: 'switch', modelId: electric, x: 0, y: 1.75, z: 0, entityId: 'input_boolean.tank' },
+  { id: 'scaled', name: '放大', type: 'switch', modelId: gas, x: 1, y: 1.4, z: 0, scale: { x: 1, y: 1.8, z: 1 } },
   { id: 'fine', name: '自定义缩放', type: 'switch', modelId: gas, x: 2, y: 1.6, z: 0, scale: { x: 1, y: 1.05, z: 1 } },
 ];
 
@@ -94,61 +94,61 @@ test('灯具与热水器换型：默认安装面、自定义高度、精确边�
       await press('#btn-undo');
       await check('gas', gas, 1.6);
       await change(electric);
-      await check('gas', electric, 1.9);
+      await check('gas', electric, 1.75);
       await change(gas);
       await check('gas', gas, 1.6);
-      await setHeight(2.13);
-      assert.match(await page.innerText('#dev-y-error'), /0\.275～2\.125 米/);
+      // Both heaters measure from their bottom edge: gas is .55 tall, so in a
+      // 2.4 m room its installation height range is 0～1.85 m.
+      await setHeight(1.851);
+      assert.match(await page.innerText('#dev-y-error'), /0～1\.85 米/);
       await press('#dev-y-error button');
       await check('gas', gas, 1.6);
-      await setHeight(.275);
-      await check('gas', gas, .275);
-      await setHeight(2.125);
-      await check('gas', gas, 2.125);
+      await setHeight(0);
+      await check('gas', gas, 0);
+      await setHeight(1.85);
+      await check('gas', gas, 1.85);
       await press('#btn-undo');
-      await check('gas', gas, .275);
+      await check('gas', gas, 0);
       await press('#btn-redo');
-      await check('gas', gas, 2.125);
-      // The flat tank tops out at +.175, so the old .275 gas height stays
-      // within its range and switching models never trips an error toast.
+      await check('gas', gas, 1.85);
+      // The flat tank is .43 tall, so the gas upper bound stays in range.
       await change(electric);
-      await check('gas', electric, 2.125);
+      await check('gas', electric, 1.85);
       await change(gas);
-      await check('gas', gas, 2.125);
+      await check('gas', gas, 1.85);
 
       await open('electric');
-      await check('electric', electric, 1.9);
+      await check('electric', electric, 1.75);
       await change('smart-plug-white');
       await check('electric', 'smart-plug-white', .3);
       await change(electric);
-      await check('electric', electric, 1.9);
-      // The flat tank reaches -.255 below its mounting point (cold-inlet stub),
-      // so in a 2.4 m room the height range is 0.255～2.225 m.
-      await setHeight(.254);
-      assert.match(await page.innerText('#dev-y-error'), /0\.255～2\.225 米/);
-      await setHeight(.255);
-      await check('electric', electric, .255);
-      await setHeight(2.225);
-      await check('electric', electric, 2.225);
-      // Gas needs ≥.275 and the flat tank only reaches -.255 below its mount,
-      // so a .274 height is outside gas' range and switching must be refused
-      // rather than silently clamped.
-      await setHeight(.274);
+      await check('electric', electric, 1.75);
+      // The flat tank tops out at .43, so in a 2.4 m room the range is 0～1.97 m.
+      await setHeight(1.971);
+      assert.match(await page.innerText('#dev-y-error'), /0～1\.97 米/);
+      await setHeight(0);
+      await check('electric', electric, 0);
+      await setHeight(1.97);
+      await check('electric', electric, 1.97);
+      // Gas is taller, so a 1.9 m flat-tank height lies outside gas' range and
+      // switching models must be refused rather than silently clamped.
+      await setHeight(1.9);
       await change(gas);
       assert.match(await page.innerText('#device-model-error'), /超出本层高度范围/);
       await press('#device-model-error button');
-      await check('electric', electric, .274);
+      await check('electric', electric, 1.9);
 
       await open('scaled');
-      // The floating point products are .49500000000000005 and 1.9049999999999998.
-      await setHeight(.495);
-      await check('scaled', gas, .495);
-      await setHeight(1.905);
-      await check('scaled', gas, 1.905);
+      // .55 * 1.8 = .99, so the ceiling leaves exactly 1.41 m of clearance.
+      await setHeight(0);
+      await check('scaled', gas, 0);
+      await setHeight(1.41);
+      await check('scaled', gas, 1.41);
       await open('fine');
       await check('fine', gas, 1.6);
-      await setHeight(2.11125);
-      await check('fine', gas, 2.11125);
+      // .55 * 1.05 = .5775, so the ceiling leaves 1.8225 m of clearance.
+      await setHeight(1.8225);
+      await check('fine', gas, 1.8225);
 
       await Promise.all([
         page.waitForResponse(r => r.url().endsWith('/api/layout') && r.request().method() === 'PUT' && r.ok()),
@@ -156,8 +156,8 @@ test('灯具与热水器换型：默认安装面、自定义高度、精确边�
       ]);
       await page.reload();
       await edit();
-      for (const [id, model, y] of [['lamp', table, .751], ['gas', gas, 2.125], ['electric', electric, .274],
-        ['scaled', gas, 1.905], ['fine', gas, 2.11125]]) {
+      for (const [id, model, y] of [['lamp', table, .751], ['gas', gas, 1.85], ['electric', electric, 1.9],
+        ['scaled', gas, 1.41], ['fine', gas, 1.8225]]) {
         await open(id);
         await check(id, model, y);
       }

@@ -16,10 +16,11 @@ const groups = [
   { id: 'gas-meter', category: 'sensors', type: 'sensor', name: '燃气费', height: 1.5, icon: '⚱' },
   { id: 'air-quality-monitor', category: 'sensors', type: 'sensor', name: '空气质量', height: 1.5, icon: '≋' },
   { id: 'bath-heater', category: 'appliances', type: 'switch', name: '浴霸', mount: 'ceiling', icon: '▤' },
-  // Kitchen/bathroom heaters hang on the wall with a custom mounting height.
+  // Kitchen/bathroom heaters hang on the wall; height is the bottom-edge
+  // clearance above the floor, matching every other wall/floor appliance.
   { id: 'gas-water-heater', category: 'appliances', type: 'switch', name: '燃气热水器', mount: 'wall', height: 1.6, icon: '♨' },
-  { id: 'electric-water-heater', category: 'appliances', type: 'switch', name: '电热水器', mount: 'wall', height: 1.9, icon: '♨' },
-  { id: 'vertical-water-heater', category: 'appliances', type: 'switch', name: '立式电热水器', mount: 'wall', height: 1.9, icon: '♨' },
+  { id: 'electric-water-heater', category: 'appliances', type: 'switch', name: '电热水器', mount: 'wall', height: 1.75, icon: '♨' },
+  { id: 'vertical-water-heater', category: 'appliances', type: 'switch', name: '立式电热水器', mount: 'wall', height: 1.5, icon: '♨' },
   // A desk speaker keeps its shell upright; the halo ring on top is an effect
   // layer element (see appliance-effects.js) so HA can start/stop the light show.
   // Speakers bind the media_player domain for volume and mute.
@@ -54,13 +55,12 @@ export const DEVICE_MODEL_Y_BOUNDS = Object.freeze({
   'temperature-sensor-white': [-.046, .046], 'motion-sensor-white': [-.048, .048],
   'contact-sensor-white': [-.045, .045], 'smoke-sensor-white': [-.062, 0],
   'bath-heater-white': [-.095, 0], 'air-purifier-white': [0, .64],
-  // Wall-mounted heaters straddle their mounting point (y=0 is the shell centre),
-  // so a custom installation height never pushes them through floor or ceiling.
-  // Gas: flue collar tops out at +.275; flat electric tank ±.175 with the
-  // cold-inlet stub reaching -.255 below it; vertical tank ±.35 with drain
-  // stubs to -.43.
-  'gas-water-heater-white': [-.275, .275], 'electric-water-heater-white': [-.255, .175],
-  'vertical-water-heater-white': [-.43, .35],
+  // Wall-mounted heaters rest on y=0 at their bottom edge, so installation
+  // height is the clearance above the floor (not the shell centre).
+  // Gas: flue collar tops out at .55; flat electric tank + inlet stub .43;
+  // vertical tank + drain stubs .78.
+  'gas-water-heater-white': [0, .55], 'electric-water-heater-white': [0, .43],
+  'vertical-water-heater-white': [0, .78],
   // Smart speaker: shell 0～.30 with the halo ring rim reaching .32 on top.
   'smart-speaker-white': [0, .32],
   // Coffee machine sits on a counter (base at y=0), topping out at .41.

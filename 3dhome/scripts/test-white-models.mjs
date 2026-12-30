@@ -107,11 +107,11 @@ const appliances = {
   'smart-plug': { type: 'switch', mount: 'wall', height: .3 },
   'water-purifier': { type: 'switch', mount: 'floor', height: 0 },
   'camera': { type: 'camera', mount: 'wall', height: 1.9 },
-  // Wall heaters straddle their mounting point; default heights keep the tank
-  // and flue clear of floor and ceiling in a standard room.
+  // Wall heaters rest on y=0 at their bottom edge; default heights keep the
+  // tank and flue clear of floor and ceiling in a standard room.
   'gas-water-heater': { type: 'switch', mount: 'wall', height: 1.6 },
-  'electric-water-heater': { type: 'switch', mount: 'wall', height: 1.9 },
-  'vertical-water-heater': { type: 'switch', mount: 'wall', height: 1.9 },
+  'electric-water-heater': { type: 'switch', mount: 'wall', height: 1.75 },
+  'vertical-water-heater': { type: 'switch', mount: 'wall', height: 1.5 },
   // Countertop and floor appliances; the speaker defaults to desk level while
   // the monitor/TV keeps a tabletop default but allows any custom height.
   'smart-speaker': { type: 'media_player', mount: 'floor', height: .75 },

@@ -288,14 +288,15 @@ function climateCombo() {
 }
 
 // Wall-mounted gas heater: flue on top, temperature display low on the front.
-// The shell straddles y=0 so wall mounting keeps it clear of floor and ceiling.
+// Its bottom edge rests on y=0 so the installation height reads as the
+// clearance above the floor; the flue collar tops out at .55.
 function gasWaterHeater() {
   const root = group();
-  face(root, pearl, .42, .53, .17, 0, -.01, 0, .03);
-  face(root, white, .38, .49, .016, 0, -.01, .088, .022, .004);
-  face(root, inset, .17, .05, .006, 0, .16, .099, .008, .002);
-  box(root, mist, .3, .028, .006, 0, -.2, .098);
-  cyl(root, mist, .045, .05, .02, 0, .265, 0, 24);
+  face(root, pearl, .42, .53, .17, 0, .265, 0, .03);
+  face(root, white, .38, .49, .016, 0, .265, .088, .022, .004);
+  face(root, inset, .17, .05, .006, 0, .435, .099, .008, .002);
+  box(root, mist, .3, .028, .006, 0, .075, .098);
+  cyl(root, mist, .045, .05, .02, 0, .54, 0, 24);
   return root;
 }
 
@@ -323,23 +324,24 @@ function electricWaterHeater() {
     depth: .67, bevelEnabled: false, curveSegments: 10,
   }), pearl);
   tank.rotation.y = Math.PI / 2;
-  tank.position.x = -.335;
+  tank.position.set(-.335, .255, 0);
   root.add(tank);
   // Control strip low on the front face (z ≈ +.147), cold-inlet stub below.
-  face(root, inset, .26, .07, .012, 0, -.09, .148, .02, .003);
-  cyl(root, inset, .013, .013, .08, 0, -.215, 0, 14);
+  // The stub's lower end sets the bottom plane y=0; the tank tops out at .43.
+  face(root, inset, .26, .07, .012, 0, .165, .148, .02, .003);
+  cyl(root, inset, .013, .013, .08, 0, .04, 0, 14);
   return root;
 }
 
 // Vertical storage heater: the original cylindrical tank kept as a separate
-// model. Tank ±.35 with drain stubs reaching -.43 below it.
+// model. Drain stubs set the bottom plane y=0 and the tank tops out at .78.
 function verticalWaterHeater() {
   const root = group();
-  turned(root, pearl, [[0, -.35], [.16, -.35], [.2, -.32], [.21, -.28], [.21, .28],
-    [.2, .32], [.16, .35], [0, .35]], 48);
-  face(root, mist, .19, .07, .012, 0, -.26, .205, .018, .003);
-  cyl(root, inset, .013, .013, .08, -.09, -.39, 0, 14);
-  cyl(root, mist, .013, .013, .08, .09, -.39, 0, 14);
+  turned(root, pearl, [[0, .08], [.16, .08], [.2, .11], [.21, .15], [.21, .71],
+    [.2, .75], [.16, .78], [0, .78]], 48);
+  face(root, mist, .19, .07, .012, 0, .17, .205, .018, .003);
+  cyl(root, inset, .013, .013, .08, -.09, .04, 0, 14);
+  cyl(root, mist, .013, .013, .08, .09, .04, 0, 14);
   return root;
 }
 

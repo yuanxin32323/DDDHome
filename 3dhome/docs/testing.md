@@ -64,7 +64,7 @@
 - `node --test scripts/test-editor-lightweight.mjs` 使用隔离示例的 46 个设备检查平面和 3D 主画布标注、热区和图层恢复，验证底部切层、竖屏收起面板后连续添加、投影稳定、工具避让和无模型设备。
 - `node --test scripts/test-catalog-groups.mjs` 检查编辑态四类目录的分组平铺、画布净宽、缩略图懒加载、旧款搜索无结果、键盘聚焦、模型点选与拖放、撤销重做和 SQLite 重载。桌面和平板截图保存到系统临时目录。
 - `node --test scripts/test-legacy-models.mjs` 检查历史型号到同组白模的映射、设备安装范围、v5 户型属性回显，以及隔离 SQLite 保存重载保留原有编号、变换和绑定。
-- `node --test scripts/test-white-models.mjs` 检查 81 款基础白模的分组、几何、安装高度、玻璃投影、缓存与发光材质隔离。桌面逐件放置，平板抽测四类共 26 件，验证搜索结果与缩略图、撤销重做、切换电器模型时的安装高度、旧款和原木款混合保存重载、窗帘开合、卷帘升降及风扇转动。使用内存 SQLite 与本地模拟控制，不连接真实 HA。
+- `node --test scripts/test-white-models.mjs` 检查 81 款基础白模的分组、几何、安装高度、玻璃投影、缓存与发光材质隔离。桌面逐件放置，平板抽测四类共 26 件，验证搜索结果与缩略图、撤销重做、切换电器模型时的安装高度、旧款和原木款混合保存重载、窗帘开合、卷帘升降及风扇转动。所有落地与壁挂白模以底面为局部 `y=0`、`DEVICE_MODEL_Y_BOUNDS` 与模板默认高度保持一致，电视和三款热水器按底边离地校验。使用内存 SQLite 与本地模拟控制，不连接真实 HA。
 - `node --test scripts/test-area-recognition.mjs` 检查 AI 标注与闭合墙线的匹配、共墙、歧义边界和设备归属。
 - `node --test scripts/test-areas.mjs` 检查待确认区域补画、设备手动与自动归属、整层复制、独立填色与透明度、重置和撤销、安防报警优先及解除恢复、SQLite 重载与全楼层显示。
 - `node --test --test-concurrency=1 scripts/test-ceiling-leaders.mjs scripts/test-label-selection.mjs scripts/test-light-editor.mjs scripts/test-label-height.mjs scripts/test-compact-labels.mjs scripts/test-label-avoidance.mjs` 使用隔离 SQLite 和合成设备，检查 3D 编辑和预览中设备、智能家具及合集跟随层高，引线指向真实位置，低层高时让开壁挂空调；验证整张标签优先于墙和选中框、平面名称点选、图层冻结、绘制、自定义高度、撤销和保存重载、灯泡图标拖动和地面落点。逐帧验证预览「折线引标」的单一圆点、避让和回位、合集开合以及减少动态效果。截图写入系统临时目录。
