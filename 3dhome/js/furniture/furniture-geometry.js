@@ -8,11 +8,11 @@ import { whiteCooking } from './models/white-cooking.js';
 import { whiteBathroom } from './models/white-bathroom.js';
 import { whiteLaundry } from './models/white-laundry.js';
 import { whiteUtility } from './models/white-utility.js';
-import { buildWhiteAc, buildWhiteCurtain, buildWhiteFan, buildWhiteRollerBlind, setRollerDrop } from './models/white-appliances.js';
+import { buildWhiteAc, buildWhiteCurtain, buildWhiteFan, buildWhiteRollerBlind, setRollerDrop, whiteComputer } from './models/white-appliances.js';
 
 const staticParts = {
   ...whiteLiving, ...whiteSeating, ...whiteTables, ...whiteKitchen, ...whiteBathroom,
-  ...whiteCooking, ...whiteLaundry, ...whiteUtility, wallAc: buildWhiteAc,
+  ...whiteCooking, ...whiteLaundry, ...whiteUtility, ...whiteComputer, wallAc: buildWhiteAc,
 };
 
 export function buildFurnitureParts(type) {
