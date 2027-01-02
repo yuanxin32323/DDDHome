@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { canvas, camera, orbit, requestRender } from '../../renderer/scene/scene.js';
+import { canvas, camera, orbit, requestRender, entities } from '../../renderer/scene/scene.js';
 import { state } from '../../core/state/state.js';
 import { areaCenter, hasBoundary } from '../../domain/areas/areas.js';
 import { syncWorkspaceLayout } from '../../ui/workspace-ui.js';
@@ -35,6 +35,44 @@ export function visibleEditingRect() {
   return regions[0] || null;
 }
 
+// Pieces that are not safe to stack on: floor coverings and tall wall-mounted
+// units whose "top" is far above any usable surface.
+const noStack = new Set(['curtain', 'rollerBlind', 'wallCabinet', 'ceilingLight', 'ceilingFan', 'ceilingAC']);
+const stackMinTop = .12;
+const stackMaxTop = 1.45;
+const stackRay = new THREE.Raycaster();
+const stackPointer = new THREE.Vector2();
+const stackBox = new THREE.Box3();
+
+// A ray through the pointer that stops on existing furniture and returns the
+// top of that piece, so a new object can be dropped onto a desk or cabinet
+// instead of vanishing into the floor underneath it.
+export function furnitureSurfaceAt(clientX, clientY, { ignoreId } = {}) {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height || clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return null;
+  const roots = [];
+  for (const [, obj] of entities) {
+    const u = obj?.userData;
+    if (u?.kind !== 'furniture' || !obj.visible || u.modelHidden || noStack.has(u.type) || u.id === ignoreId) continue;
+    roots.push(obj);
+  }
+  if (!roots.length) return null;
+  camera.updateMatrixWorld();
+  stackPointer.set((clientX - rect.left) / rect.width * 2 - 1, 1 - (clientY - rect.top) / rect.height * 2);
+  stackRay.setFromCamera(stackPointer, camera);
+  for (const hit of stackRay.intersectObjects(roots, true)) {
+    let node = hit.object;
+    while (node && node.userData?.kind !== 'furniture') node = node.parent;
+    if (!node) continue;
+    stackBox.setFromObject(node);
+    const top = stackBox.max.y;
+    if (!Number.isFinite(top) || top < stackMinTop || top > stackMaxTop) continue;
+    const snap = value => state.snapEnabled ? Math.round(value * 10) / 10 : value;
+    return { x: snap(hit.point.x), y: Math.round(top * 1000) / 1000, z: snap(hit.point.z), stackedOn: node.userData.id };
+  }
+  return null;
+}
+
 export function pointPlacement(clientX, clientY, { height = 0, offset = 0 } = {}) {
   const rect = canvas.getBoundingClientRect();
   if (!rect.width || !rect.height || clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return null;
@@ -59,6 +97,11 @@ export async function centerPlacement(options = {}) {
   const hit = document.elementFromPoint(x, y);
   // Labels may occupy the center; creating here must never implicitly merge.
   if (hit !== canvas && !hit?.closest('#labels, #device-placeholders, #selection-actions, #gizmo-bubble, #selection-frame')) return null;
+  // Free-standing pieces prefer a furniture top under the view center.
+  if (!options.height) {
+    const surface = furnitureSurfaceAt(x, y);
+    if (surface) return surface;
+  }
   return pointPlacement(x, y, options);
 }
 
