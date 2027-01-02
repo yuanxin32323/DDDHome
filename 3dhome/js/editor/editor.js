@@ -10,7 +10,7 @@ import { canvas, camera, orbit, transform, raycaster, pointer, previewLine, wall
 import { createFurniture, createDoor, createWindow, rebuildWallGeometry, rebuildAllWallOpenings, rebuildOpeningsFor, queueOpeningRebuild, reindexWall, syncOpeningMarkers, refreshOpeningMarker, wallEndpoints, computeBoundsFromWalls, buildFloors } from '../renderer/scene/entities.js';
 import { findOpeningOnSegments, polygonArea, hypot2 } from '../domain/layout/draw-geom.js';
 import { setViewMode, interruptViewTransition } from '../renderer/camera/view.js';
-import { centerPlacement, pointPlacement } from './placement/placement-space.js';
+import { centerPlacement, pointPlacement, furnitureSurfaceAt } from './placement/placement-space.js';
 import { pushUndo, performUndo as undoEdit, performRedo as redoEdit, clearUndo } from '../core/history/undo.js';
 import { FURNITURE_DEVICE_DOMAINS as furnitureDomains } from '../domain/furniture/defaults.js';
 import { refreshAreas, syncAreaList, syncZoneFields, rebuildDeviceEditMarkers, getZone, openZonePanel, closeZonePanel, setPreviewCollection } from '../ui/labels/overlays.js';
@@ -134,7 +134,7 @@ export function performRedo() {
 function addFurnitureAtPoint(type, hit, options, dropped = false) {
   if (!hit || !state.editMode || !isFloorSceneReady()) return null;
   if (!canEditKind('furniture')) { toast(kindEditHint('furniture'), 'warn'); return null; }
-  const f = createFurniture(type, hit.x, hit.z, 0, options);
+  const f = createFurniture(type, hit.x, hit.z, 0, Number.isFinite(hit.y) && hit.y > 0.001 ? { ...options, y: hit.y } : options);
   if (dropped && state.snapEnabled) {
     const contact = snapFurniture(hit.x, hit.z, furnitureTargets(f), magnetRadius());
     if (contact) f.position.set(contact.x, f.position.y, contact.z);
@@ -185,7 +185,9 @@ function updateFurniturePlacementPreview(e = furniturePlacementPointer) {
   furniturePlacementPointer = { clientX: e.clientX, clientY: e.clientY, buttons: 0 };
   // Use precisely the same plane intersection and grid rounding as click-to-place.
   const mount = furnitureMount(state.pendingFurnitureType, state.floorHeight);
-  const hit = mount ? pointPlacement(e.clientX, e.clientY, { height: mount.y }) : hitFloor(e);
+  const hit = mount
+    ? pointPlacement(e.clientX, e.clientY, { height: mount.y })
+    : (furnitureSurfaceAt(e.clientX, e.clientY) || hitFloor(e));
   furniturePlacementPreview.show(state.pendingFurnitureType, hit);
 }
 
@@ -1648,7 +1650,10 @@ export function initEditor() {
     onAdd: item => addFurnitureAtCenter(item.type, item),
     onDrop(item, x, y) {
       if (document.elementFromPoint(x, y) !== canvas) return;
-      const hit = pointPlacement(x, y, { height: furnitureMount(item.type, state.floorHeight)?.y ?? 0 });
+      const mount = furnitureMount(item.type, state.floorHeight);
+      // Non-mounted pieces may land on top of existing furniture.
+      const hit = (mount ? null : furnitureSurfaceAt(x, y))
+        || pointPlacement(x, y, { height: mount?.y ?? 0 });
       if (hit) addFurnitureAtPoint(item.type, hit, item, true);
       else toast('无法定位地面，请调整视角后重试', 'warn');
     },
