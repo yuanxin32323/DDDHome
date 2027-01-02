@@ -97,6 +97,12 @@ export function createEntityInspector({
         extra = `<div class="field"><label for="ep-install-height">安装高度（${bottom}离地，米）</label>
           <input type="number" step="0.001" min="0" id="ep-install-height" aria-describedby="ep-install-hint" />
           <p id="ep-install-hint" class="field-hint"></p></div>` + rotation;
+      } else if (u.kind === 'furniture') {
+        // Free-standing pieces (computer, plant, speaker…) can sit on a desk.
+        const elevation = Math.max(0, Number(state.selected.position.y) || 0);
+        extra = `<div class="field"><label for="ep-elevation">离地高度（米）</label>
+          <input type="number" step="0.01" min="0" max="3" id="ep-elevation" value="${elevation.toFixed(3)}" />
+          <p class="field-hint">拖到桌面、柜面上会自动带上高度，也可在这里微调。</p></div>` + extra;
       }
       if (u.kind === 'furniture' && !u.modelHidden && frontOffset(u.type) !== null) {
         extra += `<div class="ep-facing-row"><span id="ep-facing"></span>
@@ -195,6 +201,7 @@ export function createEntityInspector({
       title.textContent = u.name;
     });
     bind('ep-install-height', e => { state.selected.position.y = Number(e.target.value); });
+    bind('ep-elevation', e => { state.selected.position.y = Number(e.target.value); });
     bind("ep-rot", (e) => {
       if (u.kind === "door" || u.kind === "window") {
         constrainOpeningToWall(state.selected);
@@ -312,6 +319,7 @@ export function createEntityInspector({
     };
     set("ep-rot", displayAngleDeg(state.selected.rotation.y));
     syncFurnitureMountField();
+    if (state.selected.userData.kind === 'furniture') set('ep-elevation', (Number(state.selected.position.y) || 0).toFixed(3));
     showFurnitureFacing();
     const u = state.selected.userData;
     if (u.kind === "wall") {
