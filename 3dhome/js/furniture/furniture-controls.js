@@ -43,10 +43,12 @@ export function furnitureLabelInfo(obj) {
   const enabled = available(obj);
   if (fresh && enabled) syncEntity(obj, entity);
   const current = entry.value;
-  const on = enabled && (type === 'cover' ? current.position > 0 : type === 'fan' ? current.on : !!climateActivity(current.mode, current.action));
+  const on = enabled && (type === 'cover' ? current.position > 0 : type === 'fan' ? current.on
+    : type === 'switch' ? current.on : !!climateActivity(current.mode, current.action));
   const mode = current.mode !== 'off' && current.action === 'idle' ? '待机' : HVAC_MODE_NAMES[current.mode] || current.mode;
   const value = !enabled ? '离线' : type === 'cover' ? `${Math.round(current.position)}%`
     : type === 'fan' ? (current.on ? `${Math.round(current.speed)}%` : '关')
+    : type === 'switch' ? (current.on ? '开' : '关')
     : `${mode}${current.temperature == null ? '' : ` ${current.temperature}${entity?.attributes?.temperature_unit || '°C'}`}`;
   const displayValue = obj.userData.entityId ? value : type === 'climate' ? '未绑定 HA' : `${value} · 本地模拟`;
   return { name: obj.userData.name || entity?.attributes?.friendly_name || obj.userData.entityId, value: displayValue, on };
@@ -98,11 +100,28 @@ export function furnitureActivity(obj) {
   return climateActivity(mode, action);
 }
 
-function cardDevice(obj) {
-  const { id, name, type, entityId } = obj.userData;
+// A switched computer reports its state as a lit screen, never as airflow.
+export function computerScreen(obj) {
+  if (!available(obj)) return false;
+  return !!(runtime.get(obj) || record(obj)).value.on;
+}
+
+function cardDevice(obj) {  const { id, name, type, entityId } = obj.userData;
   const attrs = ha?.getState(entityId)?.attributes;
   return { kind: 'furniture', id, name: name || attrs?.friendly_name, entityId,
     type: furnitureDomains(type)[0], modelId: furnitureBaseType(type), deviceClass: attrs?.device_class };
+}
+
+// Switch-bound furniture (a computer, for example) only needs turn_on/turn_off
+// and never reaches the capability drivers used by standalone devices.
+function serviceFor(dev, entity, key, value) {
+  if (dev?.type === 'switch') {
+    if (key !== 'power' || !dev.entityId) return null;
+    const domain = dev.entityId.split('.')[0];
+    if (!['switch', 'input_boolean'].includes(domain)) return null;
+    return { domain, service: value ? 'turn_on' : 'turn_off', data: {} };
+  }
+  return extraService(dev, entity, key, value);
 }
 
 function applyModel(obj, value, command = null) {
@@ -113,6 +132,9 @@ function applyModel(obj, value, command = null) {
   } else if (type === 'fan') {
     obj.userData.running = value.on;
     obj.userData.fanSpeed = value.speed / 100;
+  } else if (type === 'switch') {
+    obj.userData.running = !!value.on;
+    obj.userData.screenOn = !!value.on;
   }
   requestRender();
 }
@@ -142,6 +164,9 @@ function syncEntity(obj, entity, authoritative = false) {
     value.on = entity.state === 'on';
     if (Number.isFinite(attrs.percentage)) value.speed = clamp(attrs.percentage, 0, 100);
     else if (value.on && !value.speed) value.speed = 100;
+  } else if (type === 'switch') {
+    value.on = entity.state === 'on';
+    value.mode = value.on ? 'on' : 'off';
   } else {
     value.mode = entity.state;
     value.action = attrs.hvac_action;
@@ -162,7 +187,7 @@ async function send(obj, pending) {
   entry.inFlight = pending;
   try {
     if (state.suppressHaWrite || state.showAllFloors || !available(obj)) throw new Error('设备当前不可控制');
-    const call = extraService(cardDevice(obj), ha.getState(pending.entityId), pending.key, pending.input);
+    const call = serviceFor(cardDevice(obj), ha.getState(pending.entityId), pending.key, pending.input);
     if (!call) throw new Error('设备不再支持此操作');
     await ha.callService(call.domain, call.service, call.data, { entity_id: pending.entityId });
     return true;
@@ -183,6 +208,7 @@ export function furniturePowerTask(obj, on) {
   const entity = ha.getState(dev.entityId);
   const caps = deviceCapabilities(dev, entity);
   if (dev.type === 'fan' && caps.power) return () => command('power', on, 0, obj);
+  if (dev.type === 'switch' && caps.power) return () => command('power', on, 0, obj);
   if (dev.type === 'cover') {
     const action = on ? 'open' : 'close';
     if (caps[action]) return () => command(action, undefined, 0, obj);
@@ -203,13 +229,13 @@ function command(action, raw, delay = 0, target = null) {
   const entity = ha.getState(dev.entityId);
   const caps = deviceCapabilities(dev, entity);
   if (action === 'mode' ? !caps.hvacModes.includes(raw) : !caps[action]) return;
-  if (action === 'power' && dev.type !== 'fan') return;
+  if (action === 'power' && !['fan', 'switch'].includes(dev.type)) return;
   const key = action === 'mode' ? 'hvacMode' : action;
   const numeric = ['position', 'speed', 'temperature'].includes(action);
   if (numeric && !Number.isFinite(Number(raw))) return;
   const amount = numeric ? Number(raw) : raw;
   const input = !target && ['open', 'close', 'position'].includes(action) ? coverOptions($('furniture-control-panel'), amount) : amount;
-  const call = dev.entityId && extraService(dev, entity, key, input);
+  const call = dev.entityId && serviceFor(dev, entity, key, input);
   if (dev.entityId && !call) return;
   const entry = record(obj);
   const previous = entry.pending?.before || entry.inFlight?.before || { ...entry.value };
@@ -220,7 +246,8 @@ function command(action, raw, delay = 0, target = null) {
     stopCurtainAnimation(obj);
     value.position = Math.round((obj.userData.openness || 0) * 100);
   }
-  if (action === 'power') { value.on = !!raw; if (value.on && !value.speed) value.speed = 100; }
+  if (action === 'power') { value.on = !!raw; if (value.on && !value.speed && dev.type === 'fan') value.speed = 100; }
+  if (action === 'power' && dev.type === 'switch') value.mode = value.on ? 'on' : 'off';
   if (action === 'speed') { value.speed = call ? call.data.percentage : clamp(amount, 0, 100); value.on = value.speed > 0; }
   if (action === 'mode') { value.mode = raw; value.action = null; }
   if (action === 'temperature') value.temperature = amount;
@@ -275,6 +302,8 @@ function render() {
   $('furniture-cover-controls').hidden = type !== 'cover';
   $('furniture-fan-controls').hidden = type !== 'fan';
   $('furniture-climate-controls').hidden = type !== 'climate';
+  $('furniture-switch-controls').hidden = type !== 'switch';
+  if (type === 'switch') $('furniture-switch-power').checked = entry.value.on;
   for (const action of ['open', 'close', 'stop']) $('furniture-cover-' + action).hidden = !caps[action];
   $('furniture-cover-controls').querySelector('.furniture-control-actions').hidden = !caps.open && !caps.close && !caps.stop;
   $('furniture-position-row').hidden = !caps.position;
@@ -362,7 +391,8 @@ export function initFurnitureControls({ ha: client }) {
     <div class="panel-body" id="furniture-control-body"><div id="furniture-control-status" class="muted" role="status"></div>
     <div id="furniture-cover-controls"><div class="furniture-control-actions"><button type="button" id="furniture-cover-open">打开</button><button type="button" id="furniture-cover-stop">停止</button><button type="button" id="furniture-cover-close">关闭</button></div><div id="furniture-position-row"><label for="furniture-cover-position">开度 <output id="furniture-cover-value"></output></label><input id="furniture-cover-position" type="range" min="0" max="100" step="1" aria-label="窗帘开度"><div class="furniture-control-number"><label for="furniture-cover-percent">目标开度</label><input id="furniture-cover-percent" type="number" min="0" max="100" step="1"><span>%</span></div></div></div>
     <div id="furniture-fan-controls"><label class="furniture-control-number">启停<input type="checkbox" id="furniture-fan-power" aria-label="风扇启停"></label><div id="furniture-speed-row"><label for="furniture-fan-speed">转速 <output id="furniture-speed-value"></output></label><input id="furniture-fan-speed" type="range" min="0" max="100" step="1" aria-label="风扇转速"></div></div>
-    <div id="furniture-climate-controls"><label id="furniture-mode-row" class="furniture-control-number">模式<select id="furniture-climate-mode" aria-label="空调模式"></select></label><label id="furniture-temperature-row" class="furniture-control-number">目标温度<input id="furniture-climate-temperature" type="number" aria-label="空调目标温度"><span id="furniture-temperature-unit"></span></label></div></div>`;
+    <div id="furniture-climate-controls"><label id="furniture-mode-row" class="furniture-control-number">模式<select id="furniture-climate-mode" aria-label="空调模式"></select></label><label id="furniture-temperature-row" class="furniture-control-number">目标温度<input id="furniture-climate-temperature" type="number" aria-label="空调目标温度"><span id="furniture-temperature-unit"></span></label></div>
+    <div id="furniture-switch-controls"><label class="furniture-control-number">电源<input type="checkbox" id="furniture-switch-power" aria-label="设备电源"></label></div></div>`;
   document.body.appendChild(panel);
   kitchenCard = createKitchenCard(panel, ha, obj => selected === obj && attached(obj) && isFloorSceneReady());
   // Invalidate queued clicks even when the same panel reopens in this task.
@@ -386,6 +416,7 @@ export function initFurnitureControls({ ha: client }) {
     toggle.setAttribute('aria-label', expanded ? '收起面板' : '展开面板');
   });
   for (const action of ['open', 'close', 'stop']) $('furniture-cover-' + action).addEventListener('click', () => command(action));
+  $('furniture-switch-power').addEventListener('change', event => command('power', event.target.checked));
   for (const [id, action] of [['furniture-cover-position', 'position'], ['furniture-fan-speed', 'speed']]) {
     $(id).addEventListener('input', () => command(action, $(id).value, 200));
     $(id).addEventListener('change', () => command(action, $(id).value));
