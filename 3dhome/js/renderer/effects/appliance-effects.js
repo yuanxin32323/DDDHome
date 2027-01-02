@@ -58,10 +58,11 @@ function deviceFanSpeed(device, ha) {
 
 function remove(obj, effect) {
   effect.group.removeFromParent();
-  for (const mesh of effect.group.children) {
-    mesh.geometry.dispose();
-    mesh.material.dispose();
-  }
+  effect.group.traverse(node => {
+    node.geometry?.dispose?.();
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    for (const material of materials) material?.dispose?.();
+  });
   active.delete(obj);
 }
 
