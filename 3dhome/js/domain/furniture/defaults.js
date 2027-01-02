@@ -14,6 +14,7 @@ export const FURNITURE_CATALOG = [
   { type: "sink", name: "洗手台" },
   { type: "desk", name: "书桌" },
   { type: "officeChair", name: "办公椅" },
+  { type: "computer", name: "电脑" },
   { type: "fridge", name: "冰箱" },
   { type: "counter", name: "橱柜" },
   { type: "bench", name: "长凳" },
@@ -62,6 +63,9 @@ export const FURNITURE_GROUPS = [
     ['octagonalShower', '八角淋浴房'], ['aquarium', '鱼缸'],
   ]),
   collection('desk'),
+  collection('computer', '电脑', [
+    ['computer', '台式电脑'], ['laptop', '笔记本电脑', 'computer'],
+  ]),
   collection('chair', '椅子', [
     ['bench'], ['officeChair'], ['barStool', '高脚凳'], ['gamingChair', '电竞椅', 'officeChair'],
     ['ergonomicChair', '人体工学椅', 'officeChair'],
@@ -110,6 +114,7 @@ export function validPowerFeedback({ type, feedbackDeviceId }) {
 export const FURNITURE_DEVICE_DOMAINS = {
   steamOven: ['sensor', 'binary_sensor'],
   dishwasher: ['switch', 'sensor', 'binary_sensor'],
+  computer: ['switch'],
   curtain: ['cover'],
   rollerBlind: ['cover'],
   fan: ['fan'],
