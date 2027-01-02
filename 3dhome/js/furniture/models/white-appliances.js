@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { group, turned, mesh, cyl, rod, slab, white, pearl, mist, inset, cachedModel } from '../../renderer/geometry/white-parts.js';
+import { group, turned, mesh, cyl, rod, slab, box, white, pearl, mist, inset, cachedModel } from '../../renderer/geometry/white-parts.js';
 import { panel } from '../../renderer/geometry/model-parts.js';
 
 export function buildWhiteAc() {
@@ -18,6 +18,34 @@ export function buildWhiteAc() {
 }
 
 const centerY = 1.035;
+
+function desktopComputer() {
+  const root = group();
+  // Front faces +Z. Monitor, keyboard and mouse sit on the floor; no tower.
+  slab(root, pearl, .30, .018, .20, 0, .009, 0, .05, .008);
+  panel(root, pearl, .072, .19, .046, .014, .006, 0, .113, -.03);
+  panel(root, white, .60, .35, .026, .026, .010, 0, .36, 0);
+  panel(root, inset, .556, .305, .006, .012, .002, 0, .362, .014);
+  // Keyboard and mouse in front of the screen.
+  slab(root, pearl, .44, .014, .145, -.03, .007, .175, .022, .006);
+  slab(root, inset, .40, .003, .11, -.03, .0145, .175, .006, .002);
+  box(root, white, .070, .028, .105, .245, .014, .300, .030);
+  return root;
+}
+
+function laptop() {
+  const root = group();
+  // Base with a recessed keyboard well and a trackpad facing +Z.
+  slab(root, white, .355, .016, .245, 0, .008, 0, .022, .006);
+  slab(root, inset, .305, .003, .140, 0, .0175, 0, .006, .002);
+  slab(root, pearl, .110, .004, .055, 0, .018, .096, .004, .002);
+  // The lid pivots at the back edge and leans away from the viewer.
+  const hinge = group(root, 0, .016, -.118);
+  hinge.rotation.x = -0.25;
+  panel(hinge, white, .355, .235, .012, .016, .004, 0, .118, 0);
+  panel(hinge, inset, .325, .205, .005, .008, .002, 0, .120, .008);
+  return root;
+}
 
 function fanBody() {
   const root = group();
@@ -52,6 +80,8 @@ function rotor() {
   cyl(root, pearl, .055, .055, .044, 0, 0, 0).rotation.x = Math.PI / 2;
   return root;
 }
+
+export const whiteComputer = { computer: desktopComputer, laptop };
 
 export function buildWhiteFan() {
   const root = cachedModel(fanBody);
