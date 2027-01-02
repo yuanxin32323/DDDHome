@@ -4,7 +4,7 @@ import { home, furnitureGroup, requestRender } from '../scene/scene.js';
 import { WALL_H } from '../../core/constants.js';
 import { furnitureBaseType, supportsPowerFeedback } from '../../domain/furniture/defaults.js';
 import { kitchenPowerId } from '../../domain/bindings/kitchen-bindings.js';
-import { furnitureActivity } from '../../furniture/furniture-controls.js';
+import { furnitureActivity, computerScreen } from '../../furniture/furniture-controls.js';
 import { getDeviceModel } from '../../devices/device-models.js';
 import { deviceModel } from '../../domain/devices/device-presentation.js';
 import { fanRunningFromHa, fanSpeedRatioFromHa } from '../../domain/devices/home-logic.js';
@@ -28,7 +28,7 @@ function attach(obj, base, mode) {
   group.userData.applianceId = obj.userData.id;
   const power = mode === 'power';
   let paint;
-  if (power) paint = createPowerIndicator(group, base);
+  if (power) paint = createPowerIndicator(group, base, obj.userData.type);
   else if (obj.userData.kind === 'device') {
     const exhaust = base === 'exhaust-fan';
     const room = exhaust ? obj.position.y : (state.floorHeight ?? WALL_H) - obj.position.y;
@@ -93,7 +93,10 @@ export function tickApplianceEffects(dt, ha, ready) {
     const base = furnitureBaseType(data.type);
     let mode;
     if (base === 'wallAc' || base === 'fan') mode = furnitureActivity(obj);
-    else if (supportsPowerFeedback(data.type)) {
+    else if (base === 'computer') {
+      // A switched PC shows the state as a lit or dark screen.
+      if (computerScreen(obj)) mode = 'power';
+    } else if (supportsPowerFeedback(data.type)) {
       // Explicit dishwasher power wins, including when unavailable. A legacy
       // indicator may only display a state and never supplies a write target.
       const power = kitchenPowerId(data);
